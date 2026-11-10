@@ -26,7 +26,10 @@ export function formatShortDate(date: Date | string, now: Date = new Date()): st
 export function formatRelativeDate(date: Date | string, now: Date = new Date()): string {
   const days = daysBetween(date, now);
   if (days <= 14) {
-    return new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" }).format(-Math.max(days, 0), "day");
+    return new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" }).format(
+      -Math.max(days, 0),
+      "day",
+    );
   }
   return formatShortDate(date, now);
 }

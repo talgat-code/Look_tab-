@@ -1,4 +1,11 @@
-import { compareSizes, getInStockSizes, hasLastSize, isDiscounted, isNewProduct, isPurchasable } from "@/lib/product";
+import {
+  compareSizes,
+  getInStockSizes,
+  hasLastSize,
+  isDiscounted,
+  isNewProduct,
+  isPurchasable,
+} from "@/lib/product";
 import type {
   Category,
   Paginated,
@@ -94,7 +101,10 @@ export function createMockProductRepository(data: MockProductData): ProductRepos
         query.sort,
       );
 
-      const pageSize = Math.min(Math.max(Math.trunc(query.pageSize ?? DEFAULT_PAGE_SIZE), 1), MAX_PAGE_SIZE);
+      const pageSize = Math.min(
+        Math.max(Math.trunc(query.pageSize ?? DEFAULT_PAGE_SIZE), 1),
+        MAX_PAGE_SIZE,
+      );
       const pageCount = Math.max(Math.ceil(filtered.length / pageSize), 1);
       const page = Math.min(Math.max(Math.trunc(query.page ?? 1), 1), pageCount);
 

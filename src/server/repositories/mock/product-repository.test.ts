@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Category, Product, Store, StyleCollection } from "@/types";
-import { createMockProductRepository, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "./product-repository";
+import {
+  createMockProductRepository,
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+} from "./product-repository";
 
 const NOW = new Date(2026, 10, 10, 12, 0);
 const iso = (daysAgo: number) => new Date(2026, 10, 10 - daysAgo, 9).toISOString();
@@ -136,7 +140,10 @@ describe("фильтры", () => {
     product("last", {
       price: 20000,
       createdAt: iso(100),
-      variants: [{ size: "XL", color: "x", inStock: true }, { size: "S", color: "x", inStock: false }],
+      variants: [
+        { size: "XL", color: "x", inStock: true },
+        { size: "S", color: "x", inStock: false },
+      ],
     }),
     product("pants", { category: "pants", price: 8000, createdAt: iso(100) }),
   ]);
@@ -157,7 +164,7 @@ describe("фильтры", () => {
   });
 
   it("по диапазону цены включительно", async () => {
-    expect((await ids(r.list({ priceMin: 7000, priceMax: 9000, sort: "price_asc" })))).toEqual([
+    expect(await ids(r.list({ priceMin: 7000, priceMax: 9000, sort: "price_asc" }))).toEqual([
       "astana",
       "pants",
       "sale",
@@ -273,7 +280,11 @@ describe("listByIds и getFacets", () => {
   });
 
   it("getFacets считает размеры и цены только по доступным товарам", async () => {
-    expect(await r.getFacets()).toEqual({ sizes: ["M", "L", "XL"], priceMin: 5000, priceMax: 15000 });
+    expect(await r.getFacets()).toEqual({
+      sizes: ["M", "L", "XL"],
+      priceMin: 5000,
+      priceMax: 15000,
+    });
   });
 
   it("getFacets учитывает город", async () => {

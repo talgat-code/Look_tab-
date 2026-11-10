@@ -5,12 +5,7 @@ export type { City } from "./city";
 export type { Store, StoreCoordinates } from "./store";
 export type { Category } from "./category";
 export type { StyleCollection } from "./collection";
-export type {
-  Product,
-  ProductImage,
-  ProductStatus,
-  ProductVariant,
-} from "./product";
+export type { Product, ProductImage, ProductStatus, ProductVariant } from "./product";
 export type { TrackingEvent, TrackingEventType } from "./tracking";
 export type { Paginated, ProductQuery, ProductSort } from "./query";
 

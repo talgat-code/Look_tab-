@@ -26,7 +26,8 @@ export const productRepository: ProductRepository = createMockProductRepository(
   collections,
 });
 export const storeRepository: StoreRepository = createMockStoreRepository(stores);
-export const collectionRepository: CollectionRepository = createMockCollectionRepository(collections);
+export const collectionRepository: CollectionRepository =
+  createMockCollectionRepository(collections);
 export const categoryRepository: CategoryRepository = createMockCategoryRepository(categories);
 
 export type {
