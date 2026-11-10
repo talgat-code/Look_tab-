@@ -7,10 +7,7 @@ import nextTs from "eslint-config-next/typescript";
  *   app → components / features → server / lib → types
  * content, config и data/mock — листовые модули без обратных зависимостей.
  */
-const restrict = (patterns, message) => [
-  "error",
-  { patterns: patterns.map((group) => ({ group, message })) },
-];
+const restrict = (group, message) => ["error", { patterns: [{ group, message }] }];
 
 const CYRILLIC = "[А-Яа-яЁё]";
 
@@ -77,7 +74,19 @@ const eslintConfig = defineConfig([
   {
     files: ["src/features/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": restrict(["@/app/*"], "features не импортирует страницы."),
+      // Правило с тем же именем заменяет предыдущее целиком, поэтому запрет на data/* повторён.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@/app/*"], message: "features не импортирует страницы." },
+            {
+              group: ["@/data/*", "**/data/mock/*"],
+              message: "Данные берутся только через репозитории (src/server/repositories).",
+            },
+          ],
+        },
+      ],
     },
   },
 

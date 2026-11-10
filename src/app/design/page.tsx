@@ -1,0 +1,406 @@
+import { MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ProductGrid, ProductGridSkeleton } from "@/components/catalog/ProductGrid";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { Section } from "@/components/layout/Section";
+import { Badge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Container } from "@/components/layout/Container";
+import { getNavItems, routes } from "@/config/navigation";
+import { getCity, isDev, siteConfig } from "@/config/site";
+import { ru } from "@/content/ru";
+import { cn } from "@/lib/cn";
+import { AA_TEXT, AA_UI, colorOf, contrastRatio, palette, type PaletteToken } from "@/lib/palette";
+import { collectionRepository, productRepository } from "@/server/repositories";
+import { ChipsDemo, DialogDemo, FilterDemo, TabsDemo } from "./_parts/interactive";
+
+const t = ru.design;
+
+export const metadata: Metadata = {
+  title: t.pageTitle,
+  robots: { index: false, follow: false },
+};
+
+const eyebrow = (index: number, title: string) => `${String(index).padStart(2, "0")} / ${title}`;
+
+const swatchUsage: Record<PaletteToken, string> = {
+  paper: t.palette.paper,
+  "paper-deep": t.palette.paperDeep,
+  ink: t.palette.ink,
+  muted: t.palette.muted,
+  line: t.palette.line,
+  "line-strong": t.palette.lineStrong,
+  accent: t.palette.accent,
+  success: t.palette.success,
+};
+
+const swatchClass: Record<PaletteToken, string> = {
+  paper: "bg-paper",
+  "paper-deep": "bg-paper-deep",
+  ink: "bg-ink",
+  muted: "bg-muted",
+  line: "bg-line",
+  "line-strong": "bg-line-strong",
+  accent: "bg-accent",
+  success: "bg-success",
+};
+
+/** Против чего показываем контраст: текстовые цвета против paper, сам фон — против ink. */
+const contrastAgainst = (token: PaletteToken): string =>
+  token === "paper" || token === "paper-deep" ? colorOf("ink") : colorOf("paper");
+
+const typeScale = [
+  { name: "display-xl", cls: "font-display text-display-xl", sample: t.typography.sampleXl },
+  { name: "display-lg", cls: "font-display text-display-lg", sample: t.typography.sampleLg },
+  { name: "display-md", cls: "font-display text-display-md", sample: t.typography.sampleMd },
+  { name: "2xl", cls: "text-2xl font-medium", sample: t.typography.sampleMd },
+  { name: "xl", cls: "text-xl", sample: t.typography.sampleMd },
+  { name: "lg", cls: "text-lg", sample: t.typography.sampleBody },
+  { name: "base", cls: "text-base", sample: t.typography.sampleBody },
+  { name: "sm", cls: "text-sm", sample: t.typography.sampleBody },
+  { name: "xs", cls: "text-xs", sample: t.typography.sampleBody },
+  { name: "label", cls: "label-mono", sample: t.typography.sampleLabel },
+] as const;
+
+const spacingSteps = [1, 2, 3, 4, 6, 8, 12, 16, 24] as const;
+
+export default async function DesignPage() {
+  // Витрина существует только в разработке; в production маршрут отдаёт 404.
+  if (!isDev) notFound();
+
+  const [{ items: gridItems }, collections, facets] = await Promise.all([
+    productRepository.list({ pageSize: 8 }),
+    collectionRepository.list(),
+    productRepository.getFacets({ city: siteConfig.defaultCity }),
+  ]);
+
+  // Три «показательные» карточки: обычная, со скидкой и последним размером, новинка.
+  const [plain, saleLast, fresh] = await Promise.all([
+    productRepository.getBySlug("hudi-bazovoe-futer"),
+    productRepository.getBySlug("dzhinsy-pryamye-temnyj-denim"),
+    productRepository.getBySlug("futbolka-begovaya"),
+  ]);
+  const stateCards = [
+    { label: t.cards.noDiscount, product: plain },
+    { label: t.cards.lastSize, product: saleLast },
+    { label: t.cards.isNew, product: fresh },
+  ];
+
+  const styleOptions = collections.map(({ slug, title }) => ({ slug, title }));
+  const cityName = getCity(siteConfig.defaultCity)?.name ?? "";
+  const navItems = getNavItems(true);
+  let section = 0;
+
+  return (
+    <>
+      <Container className="pt-section pb-section-sm">
+        <p className="mb-4 label-mono text-muted">{ru.site.name}</p>
+        <h1 className="font-display text-display-xl text-balance">{t.pageTitle}</h1>
+        <p className="mt-6 max-w-[52ch] text-lg text-muted">{t.lead}</p>
+      </Container>
+
+      {/* ───────── Палитра ───────── */}
+      <Section
+        bordered
+        id="palette"
+        eyebrow={eyebrow(++section, t.sections.palette)}
+        title={t.sections.palette}
+      >
+        <ul className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+          {palette.map(({ token, hex }) => {
+            const ratio = contrastRatio(hex, contrastAgainst(token));
+            return (
+              <li key={token} className="bg-paper p-3">
+                <div className={cn("h-24 border border-line md:h-32", swatchClass[token])} />
+                <p className="mt-3 label-mono">{token}</p>
+                <p className="figures text-sm text-muted">{hex}</p>
+                <p className="mt-1 text-sm">{swatchUsage[token]}</p>
+                <p className="mt-1 figures text-xs text-muted">
+                  {t.palette.contrast} {ratio.toFixed(1)}:1
+                  {ratio >= AA_TEXT ? " AA" : ratio >= AA_UI ? " AA UI" : ""}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+
+      {/* ───────── Типографика ───────── */}
+      <Section
+        bordered
+        id="typography"
+        eyebrow={eyebrow(++section, t.sections.typography)}
+        title={t.sections.typography}
+      >
+        <div className="grid-page gap-y-10">
+          <div className="col-span-4 border-t border-ink pt-3 md:col-span-4 lg:col-span-4">
+            <p className="mb-3 label-mono text-muted">{t.typography.display}</p>
+            <p className="font-display text-display-md text-balance">{t.typography.sampleLg}</p>
+          </div>
+          <div className="col-span-4 border-t border-ink pt-3 md:col-span-4 lg:col-span-4">
+            <p className="mb-3 label-mono text-muted">{t.typography.text}</p>
+            <p className="text-lg">{t.typography.sampleBody}</p>
+          </div>
+          <div className="col-span-4 border-t border-ink pt-3 md:col-span-8 lg:col-span-4">
+            <p className="mb-3 label-mono text-muted">{t.typography.mono}</p>
+            <p className="figures text-lg">{t.typography.sampleGlyphs}</p>
+          </div>
+        </div>
+
+        <ul className="mt-12 border-t border-line">
+          {typeScale.map(({ name, cls, sample }) => (
+            <li key={name} className="grid-page items-baseline gap-y-2 border-b border-line py-5">
+              <p className="col-span-4 figures text-xs text-muted md:col-span-1">{name}</p>
+              <p
+                className={cn(
+                  "col-span-4 md:col-span-7 lg:col-span-11",
+                  cls.includes("text-display") && "text-balance",
+                  cls,
+                )}
+              >
+                {sample}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* ───────── Ритм и сетка ───────── */}
+      <Section
+        bordered
+        id="spacing"
+        eyebrow={eyebrow(++section, t.sections.spacing)}
+        title={t.sections.spacing}
+      >
+        <p className="mb-4 label-mono text-muted">{t.spacing.scale}</p>
+        <ul className="mb-12 flex flex-col gap-2">
+          {spacingSteps.map((step) => (
+            <li key={step} className="flex items-center gap-4">
+              <span className="w-24 shrink-0 figures text-xs text-muted">
+                {step} · {step * 4}px
+              </span>
+              <span className="h-3 bg-ink" style={{ width: `${step * 4}px` }} />
+            </li>
+          ))}
+        </ul>
+
+        <p className="mb-4 label-mono text-muted">{t.spacing.grid}</p>
+        <div className="grid-page">
+          {Array.from({ length: 12 }, (_, index) => (
+            <div
+              key={index}
+              className={cn(
+                "flex h-16 items-end border border-line bg-paper-deep p-1 figures text-xs text-muted",
+                index >= 8 ? "hidden lg:flex" : index >= 4 ? "hidden md:flex" : undefined,
+              )}
+            >
+              {index + 1}
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ───────── Кнопки ───────── */}
+      <Section
+        bordered
+        id="buttons"
+        eyebrow={eyebrow(++section, t.sections.buttons)}
+        title={t.sections.buttons}
+      >
+        <div className="grid-page gap-y-10">
+          <div className="col-span-4 md:col-span-8 lg:col-span-7">
+            <p className="mb-3 label-mono text-muted">{t.buttons.states}</p>
+            <div className="flex flex-col gap-4">
+              {(["primary", "secondary", "ghost"] as const).map((variant) => (
+                <div key={variant} className="flex flex-wrap items-center gap-3">
+                  <Button variant={variant}>{t.buttons[variant]}</Button>
+                  <Button variant={variant} loading>
+                    {t.buttons.loading}
+                  </Button>
+                  <Button variant={variant} disabled>
+                    {t.buttons.disabled}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="col-span-4 md:col-span-8 lg:col-span-5">
+            <p className="mb-3 label-mono text-muted">{t.buttons.sizes}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="sm">{t.buttons.small}</Button>
+              <Button size="md">{t.buttons.medium}</Button>
+              <Button size="lg">{t.buttons.large}</Button>
+            </div>
+            <div className="mt-4">
+              <ButtonLink
+                href={routes.design}
+                variant="secondary"
+                iconStart={<MapPin className="size-4" aria-hidden />}
+              >
+                {t.buttons.withIcon}
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ───────── Формы ───────── */}
+      <Section
+        bordered
+        id="forms"
+        eyebrow={eyebrow(++section, t.sections.forms)}
+        title={t.sections.forms}
+      >
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Input
+            label={t.forms.inputLabel}
+            placeholder={t.forms.inputPlaceholder}
+            hint={t.forms.inputHint}
+          />
+          <Input label={t.forms.inputErrorLabel} defaultValue="abc" error={t.forms.inputError} />
+          <Input label={t.forms.priceLabel} defaultValue="18000" disabled className="figures" />
+          <Select label={t.forms.selectLabel} defaultValue="newest">
+            <option value="newest">{t.forms.sortNewest}</option>
+            <option value="asc">{t.forms.sortAsc}</option>
+            <option value="desc">{t.forms.sortDesc}</option>
+          </Select>
+        </div>
+      </Section>
+
+      {/* ───────── Чипы и размеры ───────── */}
+      <Section
+        bordered
+        id="chips"
+        eyebrow={eyebrow(++section, t.sections.chips)}
+        title={t.sections.chips}
+      >
+        <ChipsDemo styles={styleOptions.slice(0, 5).map((style) => style.title)} />
+        <div className="mt-12">
+          <FilterDemo
+            styleOptions={styleOptions}
+            sizeOptions={facets.sizes}
+            resultCount={gridItems.length}
+          />
+        </div>
+      </Section>
+
+      {/* ───────── Бейджи ───────── */}
+      <Section
+        bordered
+        compact
+        id="badges"
+        eyebrow={eyebrow(++section, t.sections.badges)}
+        title={t.sections.badges}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge tone="accent">{ru.badges.discount(25)}</Badge>
+          <Badge tone="outline">{ru.badges.lastSize}</Badge>
+          <Badge tone="ink">{ru.badges.isNew}</Badge>
+          <Badge tone="success">{ru.sizePicker.legend}</Badge>
+        </div>
+      </Section>
+
+      {/* ───────── Табы и диалог ───────── */}
+      <Section
+        bordered
+        id="tabs"
+        eyebrow={eyebrow(++section, t.sections.tabs)}
+        title={t.sections.tabs}
+      >
+        <TabsDemo />
+      </Section>
+
+      <Section
+        bordered
+        compact
+        id="dialog"
+        eyebrow={eyebrow(++section, t.sections.dialog)}
+        title={t.sections.dialog}
+      >
+        <DialogDemo />
+      </Section>
+
+      {/* ───────── Скелетоны и пустое состояние ───────── */}
+      <Section
+        bordered
+        id="loading"
+        eyebrow={eyebrow(++section, t.sections.loading)}
+        title={t.sections.loading}
+      >
+        <ProductGridSkeleton count={4} />
+      </Section>
+
+      <Section
+        bordered
+        id="empty"
+        eyebrow={eyebrow(++section, t.sections.empty)}
+        title={t.sections.empty}
+      >
+        <EmptyState
+          title={t.empty.title}
+          description={t.empty.text}
+          action={<Button variant="secondary">{t.empty.action}</Button>}
+        />
+      </Section>
+
+      {/* ───────── Карточки ───────── */}
+      <Section
+        bordered
+        id="cards"
+        eyebrow={eyebrow(++section, t.sections.cards)}
+        title={t.sections.cards}
+      >
+        <p className="mb-4 label-mono text-muted">{t.cards.states}</p>
+        <ul className="mb-16 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:max-w-[75%]">
+          {stateCards.map(({ label, product }) =>
+            product ? (
+              <li key={product.id}>
+                <p className="mb-2 min-h-8 label-mono text-accent">{label}</p>
+                <ProductGrid
+                  products={[product]}
+                  className="grid-cols-1 md:grid-cols-1 lg:grid-cols-1"
+                />
+              </li>
+            ) : null,
+          )}
+        </ul>
+
+        <p className="mb-4 label-mono text-muted">{t.cards.grid}</p>
+        <ProductGrid products={gridItems} />
+      </Section>
+
+      {/* ───────── Шапка и подвал ───────── */}
+      <Section
+        bordered
+        id="layout"
+        eyebrow={eyebrow(++section, t.sections.layout)}
+        title={t.sections.layout}
+      >
+        <p className="mb-3 label-mono text-muted">{t.layout.header}</p>
+        <div className="mb-10 border border-line">
+          <Header items={navItems} cityName={cityName} sticky={false} className="border-b-0" />
+        </div>
+        <p className="mb-3 label-mono text-muted">{t.layout.footer}</p>
+        <div className="border border-line">
+          <Footer items={navItems} year={new Date().getFullYear()} />
+        </div>
+      </Section>
+
+      {/* ───────── Запреты ───────── */}
+      <Section bordered compact id="rules" eyebrow={eyebrow(++section, t.rules.title)}>
+        <ul className="max-w-xl border-t border-ink">
+          {t.rules.items.map((rule) => (
+            <li key={rule} className="border-b border-line py-3 text-base">
+              {rule}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
+  );
+}
