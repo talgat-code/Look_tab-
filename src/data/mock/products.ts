@@ -87,7 +87,8 @@ export const products: Product[] = [
     slug: "svitshot-bez-printa",
     storeId: "store-basis",
     title: "Свитшот без принта",
-    description: "Круглый вырез, резинка по низу и манжетам. Базовая вещь, которая подходит ко всему.",
+    description:
+      "Круглый вырез, резинка по низу и манжетам. Базовая вещь, которая подходит ко всему.",
     category: "hoodies",
     styles: ["basic-wardrobe", "for-study"],
     price: 12900,
@@ -103,7 +104,8 @@ export const products: Product[] = [
     slug: "rubashka-oksford",
     storeId: "store-basis",
     title: "Рубашка оксфорд",
-    description: "Плотный хлопок оксфорд, воротник на пуговицах. Подходит и под пиджак, и просто так.",
+    description:
+      "Плотный хлопок оксфорд, воротник на пуговицах. Подходит и под пиджак, и просто так.",
     category: "shirts",
     styles: ["classic", "basic-wardrobe"],
     price: 14500,
@@ -174,7 +176,7 @@ export const products: Product[] = [
     status: "active",
     sizes: LETTER_SIZES,
     stock: { чёрный: ["M", "L", "XL"], оливковый: ["L"] },
-    addedDaysAgo: 12,
+    addedDaysAgo: 21,
     updatedDaysAgo: 0,
   }),
   make({
@@ -376,7 +378,7 @@ export const products: Product[] = [
     status: "active",
     sizes: LETTER_SIZES,
     stock: { серый: ["S", "M", "L", "XL"], "тёмно-синий": ["M", "L"] },
-    addedDaysAgo: 14,
+    addedDaysAgo: 24,
     updatedDaysAgo: 8,
   }),
   make({
@@ -406,7 +408,7 @@ export const products: Product[] = [
     status: "active",
     sizes: LETTER_SIZES,
     stock: { красный: ["M", "L", "XL"], зелёный: ["S", "M"] },
-    addedDaysAgo: 6,
+    addedDaysAgo: 19,
     updatedDaysAgo: 2,
   }),
 ];
