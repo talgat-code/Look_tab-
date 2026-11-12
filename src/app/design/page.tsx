@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Container } from "@/components/layout/Container";
-import { getNavItems, routes } from "@/config/navigation";
+import { navItems, routes } from "@/config/navigation";
 import { getCity, isDev, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
@@ -93,7 +93,6 @@ export default async function DesignPage() {
 
   const styleOptions = collections.map(({ slug, title }) => ({ slug, title }));
   const cityName = getCity(siteConfig.defaultCity)?.name ?? "";
-  const navItems = getNavItems(true);
   let section = 0;
 
   return (
