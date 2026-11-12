@@ -64,8 +64,8 @@ const eslintConfig = defineConfig([
     files: ["src/components/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": restrict(
-        ["@/app/*", "@/server/*", "@/data/*", "**/data/mock/*"],
-        "Компоненты получают данные пропсами; репозитории вызывают страницы (app) или features.",
+        ["@/app/*", "@/server/*", "@/features/*", "@/data/*", "**/data/mock/*"],
+        "Компоненты получают данные пропсами и слотами из app/features: сами они не знают ни о репозиториях, ни о features.",
       ),
     },
   },

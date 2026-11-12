@@ -17,11 +17,11 @@ Next 16 отличается от версий, которые вы помнит
 ```
 src/app          страницы: (marketing), (catalog), (store), design (только dev), api, layout, SEO-файлы
 src/components   ui/ layout/ catalog/ marketing/: презентационные компоненты
-src/features     доменная логика: catalog, stores, favorites, tracking
+src/features     доменная логика и клиентские острова: catalog, favorites, leads, landing, stores, tracking
 src/server/repositories   интерфейсы доступа к данным + mock-реализации
 src/lib          чистые утилиты (cn, formatPrice, даты, url-state, product, palette)
 src/config       site.ts, navigation.ts, fonts.ts
-src/content      ru.ts: все тексты интерфейса
+src/content      ru.ts + landing, catalog, leads, pages: все тексты интерфейса
 src/types        доменные типы
 src/data/mock    моковые данные
 docs/            документация проекта
@@ -29,10 +29,10 @@ docs/            документация проекта
 
 ## Правила импортов
 
-`app → components / features → server / lib → types`. Импортируем только вниз.
+`app → features → components → lib → types` и `features → server → lib → types`. Импортируем только вниз.
 
 - `src/data/mock` читает **только** `src/server`. Всё остальное получает данные через репозитории (`@/server/repositories`).
-- `components` **не** импортируют `server` и `app`: данные приходят пропсами из страницы или `features`.
+- `components` **не** импортируют `server`, `features` и `app`: данные приходят пропсами, клиентские кнопки (избранное и т. п.) слотами из страницы или `features` (`Header.favorites`, `ProductCard.action`). `features` могут использовать `components`.
 - `lib` и `types` не знают про UI и сервер.
 - Правила проверяет ESLint. Если lint ругается на импорт, меняйте архитектуру, а не правило.
 
@@ -66,7 +66,22 @@ npm run format       # Prettier
 
 **Перед завершением любой задачи** выполните `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`: всё должно проходить без ошибок и предупреждений. Если меняли интерфейс, проверьте `/design` и страницу на 375, 768 и 1440px.
 
+Если трогали интерфейс или маршруты, прогоните ещё `npm run e2e` (Playwright, сам собирает и запускает сайт; на Windows берёт Edge).
+
 Тесты запускайте только через `npm test`: на Windows голый `npx vitest` в терминале со строчной буквой диска (`c:\…`) падает (см. `docs/DECISIONS.md`).
+
+## Соглашения этапа 2
+
+- **Адреса:** товар `/product/[slug]`, подборка `/catalog?style=<slug>` (`routes` в `config/navigation.ts`, ссылки только оттуда). Параметры каталога: `q, city, size, priceMin, priceMax, style, sale, last, new, sort, page` (`lib/url-state.ts`). Состояние фильтров живёт в URL.
+- **Демо-данные:** пока данные из моков, `isDemoData` (`NEXT_PUBLIC_DEMO_DATA`, выключается только `false`) даёт пометку «Демо-данные» на карточках и в подвале, а каталог и карточки `noindex` и вне sitemap (`indexCatalogPages`). Новая страница с данными каталога обязана учитывать этот флаг.
+- **Честность контента:** без выдуманных цифр, отзывов, логотипов партнёров. Контакты проекта в `config/site.ts` — заглушки с TODO.
+- **Динамические страницы:** где есть относительные даты («обновлено вчера»), страница динамическая (`connection()`), иначе дата «замерзает» на сборке.
+- **Заявки:** `POST /api/leads` → `features/leads/process-lead.ts` (честная схема zod одна на клиент и сервер). Запись в `data/leads.jsonl` годится только для dev и пилота.
+- **Избранное:** `localStorage` через `useSyncExternalStore` (`features/favorites`); сервер состояния не знает.
+- **Фото:** `public/images/products/<slug>/1.jpg…`; нет файлов — плейсхолдер.
+- **Заголовки в сетках:** `headingLevel={2}`, если над сеткой только h1.
+- **Числа с валютой в текстах** — с неразрывными пробелами (` `).
+- **Не ослабляйте текст прозрачностью** (`text-muted/80`): контраст падает ниже 4.5:1.
 
 ## Как работать
 
