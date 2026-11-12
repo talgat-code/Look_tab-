@@ -1,17 +1,42 @@
 import type { MetadataRoute } from "next";
 import { routes } from "@/config/navigation";
-import { siteConfig } from "@/config/site";
+import { indexCatalogPages, siteConfig } from "@/config/site";
+import { collectionRepository, productRepository } from "@/server/repositories";
+
+const absolute = (path: string) => `${siteConfig.url}${path}`;
 
 /**
- * Только готовые страницы. Каталог, товары, магазины и подборки добавятся вместе с этапами
- * 3–5 (docs/ROADMAP.md): их адреса будут строиться из репозиториев.
+ * Всегда: главная, «О проекте», политика. Каталог, подборки (`/catalog?style=…`) и карточки
+ * товаров добавляются, только когда данные настоящие (indexCatalogPages, то есть
+ * NEXT_PUBLIC_DEMO_DATA=false). С демо-данными в sitemap не должно быть выдуманных магазинов.
+ * Адреса `/favorites`, `/design` и `/api` в sitemap не входят.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const entries: MetadataRoute.Sitemap = [
+    { url: absolute(routes.home), changeFrequency: "weekly", priority: 1 },
+    { url: absolute(routes.about), changeFrequency: "monthly", priority: 0.4 },
+    { url: absolute(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
+  ];
+  if (!indexCatalogPages) return entries;
+
+  const [collections, products] = await Promise.all([
+    collectionRepository.list(),
+    productRepository.list({ city: siteConfig.defaultCity, pageSize: 60 }),
+  ]);
+
   return [
-    {
-      url: `${siteConfig.url}${routes.home}`,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
+    ...entries,
+    { url: absolute(routes.catalog), changeFrequency: "daily", priority: 0.9 },
+    ...collections.map((collection) => ({
+      url: absolute(routes.collection(collection.slug)),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+    ...products.items.map((product) => ({
+      url: absolute(routes.product(product.slug)),
+      lastModified: new Date(product.updatedAt),
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
   ];
 }

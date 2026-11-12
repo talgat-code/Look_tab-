@@ -56,12 +56,22 @@ function tidy(text: string): string {
     .trim();
 }
 
-export function extractSearchFilters(input: string): ExtractedSearch {
+export interface ExtractOptions {
+  /** Искать «до N» (по умолчанию да). */
+  budget?: boolean;
+  /** Искать размеры (по умолчанию да). */
+  sizes?: boolean;
+}
+
+export function extractSearchFilters(
+  input: string,
+  { budget: wantBudget = true, sizes: wantSizes = true }: ExtractOptions = {},
+): ExtractedSearch {
   let text = ` ${input} `;
   let priceMax: number | undefined;
   const sizes: string[] = [];
 
-  const budget = BUDGET.exec(text);
+  const budget = wantBudget ? BUDGET.exec(text) : null;
   if (budget) {
     const digits = Number(budget[1]!.replace(/\D/g, ""));
     const value = budget[2] ? digits * 1000 : digits;
@@ -71,7 +81,7 @@ export function extractSearchFilters(input: string): ExtractedSearch {
     }
   }
 
-  const afterWord = SIZE_AFTER_WORD.exec(text);
+  const afterWord = wantSizes ? SIZE_AFTER_WORD.exec(text) : null;
   if (afterWord) {
     const tokens = afterWord[1]!.split(/\s*(?:,|\/|и)\s*|\s+/u).filter(Boolean);
     const normalized = tokens.map(normalizeSize);
@@ -81,10 +91,12 @@ export function extractSearchFilters(input: string): ExtractedSearch {
     }
   }
 
-  text = text.replace(STANDALONE_SIZE, (_match, size: string) => {
-    sizes.push(size);
-    return " ";
-  });
+  if (wantSizes) {
+    text = text.replace(STANDALONE_SIZE, (_match, size: string) => {
+      sizes.push(size);
+      return " ";
+    });
+  }
 
   return {
     text: tidy(text),

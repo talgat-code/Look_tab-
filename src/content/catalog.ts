@@ -11,6 +11,7 @@ export const catalogPage = {
     styleTitle: (style: string) => `${style}: каталог одежды в Алматы`,
   },
   title: "Каталог",
+  collectionEyebrow: "Подборка",
   breadcrumbHome: "Главная",
   searchLabel: "Поиск по каталогу",
   searchPlaceholder: "Худи, джинсы, куртка…",
@@ -18,6 +19,9 @@ export const catalogPage = {
   filtersButton: "Фильтры",
   filtersTitle: "Фильтры",
   filtersClose: "Закрыть фильтры",
+  filtersOpenLabel: (active: number) => (active > 0 ? `Фильтры, выбрано: ${active}` : "Фильтры"),
+  filtersReset: "Сбросить",
+  sortLabel: "Сортировка",
   filtersApply: (count: number, noun: string) => `Показать ${count} ${noun}`,
   filtersApplyEmpty: "Ничего не найдено",
   filtersApplyBusy: "Считаем…",
@@ -74,7 +78,6 @@ export const catalogPage = {
     current: (n: number) => `Страница ${n}, текущая`,
   },
   loading: "Загружаем каталог",
-  noscriptNote: "Фильтры работают и без скриптов: меняйте адрес страницы.",
 } as const;
 
 export const productPage = {
@@ -149,6 +152,7 @@ export const favorites = {
     gone: "Эта вещь больше недоступна",
     goneText: "Магазин убрал её из каталога.",
   },
+  unavailableHeading: "Больше не доступно",
   removeButton: "Убрать",
   similarLink: "Посмотреть похожие",
 } as const;

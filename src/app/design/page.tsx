@@ -17,7 +17,18 @@ import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
 import { AA_TEXT, AA_UI, colorOf, contrastRatio, palette, type PaletteToken } from "@/lib/palette";
 import { collectionRepository, productRepository } from "@/server/repositories";
-import { ChipsDemo, DialogDemo, FilterDemo, TabsDemo } from "./_parts/interactive";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Notice } from "@/components/ui/Notice";
+import { Pagination } from "@/components/ui/Pagination";
+import { FavoriteButton } from "@/features/favorites/FavoriteButton";
+import {
+  AccordionDemo,
+  CheckboxDemo,
+  ChipsDemo,
+  DialogDemo,
+  FilterDemo,
+  TabsDemo,
+} from "./_parts/interactive";
 
 const t = ru.design;
 
@@ -269,6 +280,9 @@ export default async function DesignPage() {
             <option value="desc">{t.forms.sortDesc}</option>
           </Select>
         </div>
+        <div className="mt-10 max-w-md">
+          <CheckboxDemo />
+        </div>
       </Section>
 
       {/* ───────── Чипы и размеры ───────── */}
@@ -280,11 +294,7 @@ export default async function DesignPage() {
       >
         <ChipsDemo styles={styleOptions.slice(0, 5).map((style) => style.title)} />
         <div className="mt-12">
-          <FilterDemo
-            styleOptions={styleOptions}
-            sizeOptions={facets.sizes}
-            resultCount={gridItems.length}
-          />
+          <FilterDemo styleOptions={styleOptions} sizeOptions={facets.sizes} />
         </div>
       </Section>
 
@@ -371,6 +381,85 @@ export default async function DesignPage() {
 
         <p className="mb-4 label-mono text-muted">{t.cards.grid}</p>
         <ProductGrid products={gridItems} />
+      </Section>
+
+      {/* ───────── Уведомления ───────── */}
+      <Section
+        bordered
+        id="feedback"
+        eyebrow={eyebrow(++section, t.sections.feedback)}
+        title={t.sections.feedback}
+      >
+        <div className="grid max-w-3xl gap-4">
+          <Notice tone="info" title={t.feedback.infoTitle}>
+            {t.feedback.infoText}
+          </Notice>
+          <Notice tone="warning" title={t.feedback.warningTitle}>
+            {t.feedback.warningText}
+          </Notice>
+          <Notice tone="success" title={t.feedback.successTitle}>
+            {t.feedback.successText}
+          </Notice>
+          <Notice tone="error" title={t.feedback.errorTitle}>
+            {t.feedback.errorText}
+          </Notice>
+        </div>
+      </Section>
+
+      {/* ───────── Аккордеон ───────── */}
+      <Section
+        bordered
+        compact
+        id="accordion"
+        eyebrow={eyebrow(++section, t.sections.accordion)}
+        title={t.sections.accordion}
+      >
+        <AccordionDemo />
+      </Section>
+
+      {/* ───────── Хлебные крошки и страницы ───────── */}
+      <Section
+        bordered
+        compact
+        id="pages"
+        eyebrow={eyebrow(++section, t.sections.pages)}
+        title={t.sections.pages}
+      >
+        <Breadcrumbs
+          label={ru.productPage.breadcrumbLabel}
+          items={[
+            { label: t.pages.crumbs[0], href: routes.home },
+            { label: t.pages.crumbs[1], href: routes.catalog },
+            { label: t.pages.crumbs[2] },
+          ]}
+        />
+        <Pagination
+          className="mt-8"
+          page={5}
+          pageCount={12}
+          getHref={() => routes.design}
+          labels={{
+            nav: t.pages.pagination,
+            previous: ru.catalogPage.pagination.previous,
+            next: ru.catalogPage.pagination.next,
+            page: ru.catalogPage.pagination.page,
+            current: ru.catalogPage.pagination.current,
+          }}
+        />
+      </Section>
+
+      {/* ───────── Избранное ───────── */}
+      <Section
+        bordered
+        compact
+        id="favorite"
+        eyebrow={eyebrow(++section, t.sections.favorite)}
+        title={t.sections.favorite}
+      >
+        <div className="flex flex-wrap items-center gap-4">
+          <FavoriteButton productId="design-demo-1" title={t.favorite.card} />
+          <FavoriteButton productId="design-demo-2" title={t.favorite.inline} withLabel />
+        </div>
       </Section>
 
       {/* ───────── Шапка и подвал ───────── */}

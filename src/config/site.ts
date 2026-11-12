@@ -24,6 +24,13 @@ export const siteConfig = {
 export const isDemoData = process.env.NEXT_PUBLIC_DEMO_DATA !== "false";
 
 /**
+ * Каталог и карточки товаров уходят в поисковики и sitemap только когда данные настоящие.
+ * Пока это моки (isDemoData), выдуманные магазины и цены в выдаче Google были бы обманом.
+ * Главная, «О проекте» и политика индексируются всегда.
+ */
+export const indexCatalogPages = !isDemoData;
+
+/**
  * Контакты проекта. TODO: заменить заглушки реальными данными до публикации.
  * Адрес `.example` и номер из нулей намеренно не настоящие.
  */

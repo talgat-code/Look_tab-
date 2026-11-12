@@ -99,3 +99,20 @@ describe("extractSearchFilters: совместно", () => {
     expect(extractSearchFilters("худи размер L, L").sizes).toEqual(["L"]);
   });
 });
+
+describe("extractSearchFilters: выборочно", () => {
+  it("можно не трогать бюджет", () => {
+    expect(extractSearchFilters("худи размер L, до 18 000", { budget: false })).toEqual({
+      text: "худи до 18 000",
+      sizes: ["L"],
+    });
+  });
+
+  it("можно не трогать размеры", () => {
+    expect(extractSearchFilters("худи размер L, до 18 000", { sizes: false })).toEqual({
+      text: "худи размер L",
+      priceMax: 18000,
+      sizes: [],
+    });
+  });
+});

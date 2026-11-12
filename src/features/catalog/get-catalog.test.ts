@@ -12,7 +12,7 @@ describe("getCatalog", () => {
   it("применяет фильтры из адреса", async () => {
     const { result } = await getCatalog({
       size: "L",
-      max: "18000",
+      priceMax: "18000",
       sale: "1",
       style: "relaxed-fit",
     });
@@ -24,7 +24,7 @@ describe("getCatalog", () => {
   });
 
   it("не падает на мусоре в адресе", async () => {
-    const { result } = await getCatalog({ min: "abc", page: "-5", sort: "drop table" });
+    const { result } = await getCatalog({ priceMin: "abc", page: "-5", sort: "drop table" });
     expect(result.page).toBe(1);
   });
 

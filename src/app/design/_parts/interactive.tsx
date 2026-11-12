@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { FilterBar, type FilterValue } from "@/components/catalog/FilterBar";
+import { FilterPanel, type FilterValue } from "@/components/catalog/FilterPanel";
 import { SizePicker } from "@/components/catalog/SizePicker";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Chip } from "@/components/ui/Chip";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/Dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
+import { Textarea } from "@/components/ui/Textarea";
+import { cities } from "@/config/site";
 import { ru } from "@/content/ru";
 
 const t = ru.design;
@@ -93,21 +102,54 @@ export function DialogDemo() {
 export function FilterDemo({
   styleOptions,
   sizeOptions,
-  resultCount,
 }: {
   styleOptions: readonly { slug: string; title: string }[];
   sizeOptions: readonly string[];
-  resultCount: number;
 }) {
   const [value, setValue] = useState<FilterValue>({ sizes: ["L"], priceMax: 18000 });
 
   return (
-    <FilterBar
-      value={value}
-      onChange={setValue}
-      styleOptions={styleOptions}
-      sizeOptions={sizeOptions}
-      resultCount={resultCount}
-    />
+    <div className="max-w-sm border border-line p-4">
+      <FilterPanel
+        idPrefix="design"
+        value={value}
+        onChange={setValue}
+        styleOptions={styleOptions}
+        sizeOptions={sizeOptions}
+        cities={cities}
+        defaultCity="almaty"
+      />
+    </div>
+  );
+}
+
+export function CheckboxDemo() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <div className="flex flex-col gap-4">
+      <Checkbox
+        label={t.forms2.checkbox}
+        checked={checked}
+        onChange={(event) => setChecked(event.target.checked)}
+      />
+      <Checkbox label={t.forms2.checkbox} error={t.forms2.checkboxError} />
+      <Checkbox label={t.forms2.checkbox} disabled />
+      <Textarea label={t.forms2.textareaLabel} hint={t.forms2.textareaHint} />
+    </div>
+  );
+}
+
+export function AccordionDemo() {
+  return (
+    <Accordion type="single" collapsible defaultValue="a" className="max-w-xl border-t border-ink">
+      <AccordionItem value="a">
+        <AccordionTrigger>{t.accordion.q1}</AccordionTrigger>
+        <AccordionContent>{t.accordion.a1}</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger>{t.accordion.q2}</AccordionTrigger>
+        <AccordionContent>{t.accordion.a2}</AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
