@@ -3,8 +3,12 @@ import { appendLeadToFile, defaultLeadsFile, sendTelegramMessage } from "@/serve
 import { createRateLimiter } from "@/server/rate-limit";
 import type { LeadDeps } from "./process-lead";
 
-/** Не больше 5 заявок с одного адреса за 10 минут. */
-const rateLimiter = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
+/** По умолчанию не больше 5 заявок с одного адреса за 10 минут (LEADS_RATE_LIMIT_MAX меняет число, нужно e2e). */
+const rateLimiter = createRateLimiter({
+  limit:
+    Number(process.env.LEADS_RATE_LIMIT_MAX) > 0 ? Number(process.env.LEADS_RATE_LIMIT_MAX) : 5,
+  windowMs: 10 * 60 * 1000,
+});
 
 /**
  * Собирает зависимости из окружения при каждом запросе: переменные можно менять без пересборки.

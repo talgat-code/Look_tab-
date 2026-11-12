@@ -6,6 +6,7 @@ import { PriceTag } from "@/components/catalog/PriceTag";
 import { DiscountBadge, LastSizeBadge, NewBadge } from "@/components/catalog/ProductBadges";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { routes } from "@/config/navigation";
 import { getCity, indexCatalogPages, isDemoData, siteConfig } from "@/config/site";
@@ -128,9 +129,17 @@ export default async function ProductPage({ params }: Props) {
             </header>
 
             {!available && (
-              <Notice tone="warning" title={t.soldOut.badge}>
-                {t.soldOut.text}
-              </Notice>
+              <div className="flex flex-col items-start gap-4">
+                <Notice tone="warning" title={t.soldOut.badge} className="w-full">
+                  {t.soldOut.text}
+                </Notice>
+                {/* Если похожих нет, всё равно оставляем путь дальше. */}
+                {similar.length === 0 && (
+                  <ButtonLink href={routes.catalog} variant="secondary">
+                    {t.soldOut.catalog}
+                  </ButtonLink>
+                )}
+              </div>
             )}
 
             {available && (

@@ -3,7 +3,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { SlidersHorizontal } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { FilterPanel, type FilterValue } from "@/components/catalog/FilterPanel";
 import { Button } from "@/components/ui/Button";
 import { DialogCloseButton, DialogOverlay, DialogPortal } from "@/components/ui/Dialog";
@@ -53,30 +53,31 @@ const withoutPanel = (query: ProductQuery): ProductQuery => {
 export function CatalogSidebar(options: FilterOptions) {
   const router = useRouter();
   const query = useUrlQuery();
+  const [pending, startTransition] = useTransition();
+  // Фильтр переключается сразу, не дожидаясь ответа сервера; когда адрес обновится,
+  // optimistic-значение заменяется настоящим.
+  const [shown, setShown] = useOptimistic(panelValue(query));
 
   const apply = (next: FilterValue) =>
-    router.push(catalogHref({ ...withoutPanel(query), ...next }), { scroll: false });
+    startTransition(() => {
+      setShown(next);
+      router.push(catalogHref({ ...withoutPanel(query), ...next }), { scroll: false });
+    });
 
   return (
-    <aside aria-label={t.filtersTitle} className="lg:sticky lg:top-24">
+    <aside aria-label={t.filtersTitle} aria-busy={pending} className="lg:sticky lg:top-24">
       <div className="mb-4 flex items-center justify-between border-b border-ink pb-2">
         <h2 className="label-mono">{t.filtersTitle}</h2>
         <Button
           variant="ghost"
           size="sm"
-          disabled={countPanelFilters(query) === 0}
+          disabled={countPanelFilters(shown) === 0}
           onClick={() => apply({})}
         >
           {t.filtersReset}
         </Button>
       </div>
-      <FilterPanel
-        {...options}
-        idPrefix="side"
-        value={panelValue(query)}
-        onChange={apply}
-        priceMode="commit"
-      />
+      <FilterPanel {...options} idPrefix="side" value={shown} onChange={apply} priceMode="commit" />
     </aside>
   );
 }
@@ -85,17 +86,22 @@ export function CatalogSidebar(options: FilterOptions) {
 export function SortSelect() {
   const router = useRouter();
   const query = useUrlQuery();
+  const [, startTransition] = useTransition();
+  const [sort, setSort] = useOptimistic<ProductSort>(query.sort ?? "newest");
 
   return (
     <Select
       label={t.sortLabel}
       hideLabel
       wrapperClassName="w-full sm:w-64"
-      value={query.sort ?? "newest"}
+      value={sort}
       onChange={(event) => {
-        const sort = event.target.value as ProductSort;
-        router.push(catalogHref({ ...query, sort: sort === "newest" ? undefined : sort }), {
-          scroll: false,
+        const next = event.target.value as ProductSort;
+        startTransition(() => {
+          setSort(next);
+          router.push(catalogHref({ ...query, sort: next === "newest" ? undefined : next }), {
+            scroll: false,
+          });
         });
       }}
     >

@@ -90,7 +90,7 @@ export const products: Product[] = [
     description:
       "Круглый вырез, резинка по низу и манжетам. Базовая вещь, которая подходит ко всему.",
     category: "hoodies",
-    styles: ["basic-wardrobe", "for-study"],
+    styles: ["basic-wardrobe", "for-study", "warm-layer"],
     price: 12900,
     oldPrice: 15900,
     status: "active",
