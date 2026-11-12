@@ -10,21 +10,29 @@ const v = ru.leads.validation;
  * истины): клиенту нельзя доверять. Вход — строки из формы, выход — нормализованные данные.
  */
 export const leadSchema = z.object({
-  storeName: z.string().trim().min(1, v.storeNameRequired).max(100, v.storeNameTooLong),
-  city: z.string().trim().min(1, v.cityRequired).max(60, v.cityTooLong),
-  contactName: z.string().trim().min(1, v.contactNameRequired).max(100, v.contactNameTooLong),
+  storeName: z
+    .string({ error: v.storeNameRequired })
+    .trim()
+    .min(1, v.storeNameRequired)
+    .max(100, v.storeNameTooLong),
+  city: z.string({ error: v.cityRequired }).trim().min(1, v.cityRequired).max(60, v.cityTooLong),
+  contactName: z
+    .string({ error: v.contactNameRequired })
+    .trim()
+    .min(1, v.contactNameRequired)
+    .max(100, v.contactNameTooLong),
   phone: z
-    .string()
+    .string({ error: v.phoneInvalid })
     .trim()
     .refine((value) => normalizeKzPhone(value) !== null, { message: v.phoneInvalid })
     .transform((value) => normalizeKzPhone(value) as string),
   instagram: z
-    .string()
+    .string({ error: v.instagramInvalid })
     .trim()
     .default("")
     .refine((value) => normalizeInstagramHandle(value) !== null, { message: v.instagramInvalid })
     .transform((value) => normalizeInstagramHandle(value) ?? undefined),
-  message: z.string().trim().max(1000, v.messageTooLong).default(""),
+  message: z.string({ error: v.messageTooLong }).trim().max(1000, v.messageTooLong).default(""),
   consent: z.literal(true, { error: v.consentRequired }),
 });
 

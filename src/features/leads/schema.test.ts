@@ -101,6 +101,22 @@ describe("parseLead: ошибки", () => {
     });
   });
 
+  it("отсутствующие и неверного типа поля дают русские сообщения, а не английские от zod", () => {
+    const result = parseLead({ consent: true });
+    expect(result).toMatchObject({
+      ok: false,
+      errors: {
+        storeName: v.storeNameRequired,
+        city: v.cityRequired,
+        contactName: v.contactNameRequired,
+        phone: v.phoneInvalid,
+      },
+    });
+    for (const message of Object.values(result.ok === false ? result.errors : {})) {
+      expect(message).not.toMatch(/Invalid input|expected/);
+    }
+  });
+
   it("не падает на мусоре вместо объекта", () => {
     for (const junk of [null, undefined, "строка", 42, []]) {
       expect(parseLead(junk).ok).toBe(false);
