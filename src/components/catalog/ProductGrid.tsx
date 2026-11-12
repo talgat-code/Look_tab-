@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ProductWithStore } from "@/types";
 import { Skeleton } from "../ui/Skeleton";
@@ -7,6 +8,8 @@ interface ProductGridProps {
   products: readonly ProductWithStore[];
   /** Как получить адрес карточки; не задан — карточки без ссылок. */
   getHref?: (product: ProductWithStore) => string;
+  /** Кнопка поверх фото каждой карточки (например, «в избранное»). */
+  renderAction?: (product: ProductWithStore) => ReactNode;
   now?: Date;
   className?: string;
 }
@@ -15,12 +18,18 @@ const gridClasses =
   "grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4";
 
 /** Сетка каталога: 2 колонки на телефоне, 3 на планшете, 4 на десктопе. */
-export function ProductGrid({ products, getHref, now, className }: ProductGridProps) {
+export function ProductGrid({ products, getHref, renderAction, now, className }: ProductGridProps) {
   return (
     <ul className={cn(gridClasses, className)}>
       {products.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} href={getHref?.(product)} now={now} priority={index < 4} />
+          <ProductCard
+            product={product}
+            href={getHref?.(product)}
+            action={renderAction?.(product)}
+            now={now}
+            priority={index < 4}
+          />
         </li>
       ))}
     </ul>

@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { fontVariables } from "@/config/fonts";
-import { getNavItems } from "@/config/navigation";
+import { navItems } from "@/config/navigation";
 import { getCity, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
+import { FavoritesLink } from "@/features/favorites/FavoritesLink";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,7 +38,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const navItems = getNavItems();
   const cityName = getCity(siteConfig.defaultCity)?.name ?? "";
 
   return (
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {ru.common.skipToContent}
         </a>
-        <Header items={navItems} cityName={cityName} />
+        <Header items={navItems} cityName={cityName} favorites={<FavoritesLink />} />
         <main id="main" className="flex-1">
           {children}
         </main>

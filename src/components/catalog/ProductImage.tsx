@@ -44,13 +44,13 @@ export function ProductImage({
       role="img"
       aria-label={image?.alt ?? fallbackAlt}
       className={cn(
-        "relative flex aspect-[4/5] flex-col justify-between border border-line bg-paper-deep p-3 text-muted",
+        "relative flex aspect-[4/5] items-end justify-between gap-2 border border-line bg-paper-deep p-3 text-muted",
         className,
       )}
     >
-      {/* Справа сверху: слева лежат бейджи карточки. */}
-      <Shirt className="size-6 self-end" strokeWidth={1.25} aria-hidden />
+      {/* Подпись и значок внизу: сверху лежат бейджи и сердечко карточки. */}
       <span className="label-mono">{image?.caption ?? ru.product.photoPending}</span>
+      <Shirt className="size-6 shrink-0" strokeWidth={1.25} aria-hidden />
     </div>
   );
 }

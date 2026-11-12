@@ -1,17 +1,27 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { isDemoData } from "@/config/site";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
 import { formatRelativeDate } from "@/lib/format-date";
-import { getDiscountPercent, getInStockSizes, hasLastSize, isNewProduct } from "@/lib/product";
+import {
+  getDiscountPercent,
+  getInStockSizes,
+  hasLastSize,
+  isNewProduct,
+  isStale,
+} from "@/lib/product";
 import type { ProductWithStore } from "@/types";
-import { DiscountBadge, LastSizeBadge, NewBadge } from "./ProductBadges";
 import { PriceTag } from "./PriceTag";
+import { DiscountBadge, LastSizeBadge, NewBadge } from "./ProductBadges";
 import { ProductImage } from "./ProductImage";
 
 interface ProductCardProps {
   product: ProductWithStore;
   /** Адрес карточки товара. Без него карточка не кликабельна (витрина, превью). */
   href?: string;
+  /** Кнопка поверх фото справа вверху (например, «в избранное»). Должна быть выше ссылки (z-10). */
+  action?: ReactNode;
   /** «Сейчас» для бейджа «Новинка» и даты обновления; нужен тестам и витрине. */
   now?: Date;
   /** Первые карточки над сгибом грузим сразу. */
@@ -22,11 +32,13 @@ interface ProductCardProps {
 /**
  * Карточка товара: фото, магазин, название, цена, размеры в наличии и свежесть данных.
  * Ссылка растянута на всю карточку (::after), поэтому в доступном дереве это одна ссылка с названием.
+ * Устаревшие данные (старше 14 дней) подсвечены акцентом.
  */
-export function ProductCard({ product, href, now, priority, className }: ProductCardProps) {
+export function ProductCard({ product, href, action, now, priority, className }: ProductCardProps) {
   const discount = getDiscountPercent(product);
   const lastSize = hasLastSize(product);
   const isNew = isNewProduct(product, now);
+  const stale = isStale(product, now);
   const sizes = getInStockSizes(product);
   /** Не больше двух бейджей: важнее всего скидка, затем «последний размер», затем «новинка». */
   const badges = [
@@ -49,6 +61,7 @@ export function ProductCard({ product, href, now, priority, className }: Product
         {badges.length > 0 && (
           <div className="absolute top-2 left-2 flex flex-col items-start gap-1">{badges}</div>
         )}
+        {action && <div className="absolute top-2 right-2">{action}</div>}
       </div>
 
       <div className="mt-3 flex flex-col gap-1.5">
@@ -69,9 +82,10 @@ export function ProductCard({ product, href, now, priority, className }: Product
             {sizes.join(" ")}
           </p>
         )}
-        <p className="text-xs text-muted">
+        <p className={cn("text-xs", stale ? "font-medium text-accent" : "text-muted")}>
           {ru.product.updated(formatRelativeDate(product.updatedAt, now))}
         </p>
+        {isDemoData && <p className="label-mono text-muted/80">{ru.demo.label}</p>}
       </div>
     </article>
   );
