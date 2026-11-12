@@ -63,8 +63,9 @@ export function ProductGallery({ images, title, className }: ProductGalleryProps
                   )}
                 >
                   <ProductImage
-                    image={{ ...image, caption: undefined }}
+                    image={image}
                     fallbackAlt={title}
+                    compact
                     sizes="5rem"
                     className="border-0"
                   />

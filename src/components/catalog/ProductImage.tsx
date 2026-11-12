@@ -10,6 +10,8 @@ interface ProductImageProps {
   fallbackAlt: string;
   sizes?: string;
   priority?: boolean;
+  /** Миниатюра: у плейсхолдера только значок, без подписи. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -22,6 +24,7 @@ export function ProductImage({
   fallbackAlt,
   sizes,
   priority,
+  compact = false,
   className,
 }: ProductImageProps) {
   if (image?.src) {
@@ -48,9 +51,15 @@ export function ProductImage({
         className,
       )}
     >
-      {/* Подпись и значок внизу: сверху лежат бейджи и сердечко карточки. */}
-      <span className="label-mono">{image?.caption ?? ru.product.photoPending}</span>
-      <Shirt className="size-6 shrink-0" strokeWidth={1.25} aria-hidden />
+      {compact ? (
+        <Shirt className="m-auto size-5" strokeWidth={1.25} aria-hidden />
+      ) : (
+        <>
+          {/* Подпись и значок внизу: сверху лежат бейджи и сердечко карточки. */}
+          <span className="label-mono">{image?.caption ?? ru.product.photoPending}</span>
+          <Shirt className="size-6 shrink-0" strokeWidth={1.25} aria-hidden />
+        </>
+      )}
     </div>
   );
 }

@@ -59,7 +59,9 @@ export function ProductCard({ product, href, action, now, priority, className }:
           className="transition-colors group-hover:border-ink"
         />
         {badges.length > 0 && (
-          <div className="absolute top-2 left-2 flex flex-col items-start gap-1">{badges}</div>
+          <div className="absolute top-2 left-2 flex max-w-3/5 flex-col items-start gap-1">
+            {badges}
+          </div>
         )}
         {action && <div className="absolute top-2 right-2">{action}</div>}
       </div>

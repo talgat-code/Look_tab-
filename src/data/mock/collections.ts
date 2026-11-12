@@ -39,7 +39,7 @@ export const collections: StyleCollection[] = [
   },
   {
     slug: "budget-finds",
-    title: "Находки до 10 000 ₸",
+    title: "Находки до 10 000 ₸",
     description: "Хорошие вещи дешевле десяти тысяч тенге.",
   },
 ];

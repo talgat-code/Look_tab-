@@ -38,8 +38,8 @@ export function HowItWorks() {
                 </li>
               ))}
             </ol>
-            <p className="border-t border-ink pt-5 text-lg font-medium text-balance md:max-w-[40ch]">
-              {t.note}
+            <p className="border-t border-ink pt-5 text-lg font-medium">
+              <span className="block max-w-[40ch] text-balance">{t.note}</span>
             </p>
           </div>
         </div>

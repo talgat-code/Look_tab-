@@ -14,26 +14,12 @@ export function FreshnessBlock() {
     <section id="freshness" aria-labelledby="freshness-title" className="bg-ink text-paper">
       <Container className="py-section">
         <div className="grid-page gap-y-12">
-          <div className="col-span-4 md:col-span-8 lg:col-span-6">
+          <div className="col-span-4 md:col-span-8 lg:col-span-7">
             <p className="mb-4 label-mono text-paper/70">{t.eyebrow}</p>
             <h2 id="freshness-title" className="font-display text-display-lg text-balance">
               {t.title}
             </h2>
             <p className="mt-6 max-w-[46ch] text-lg text-paper/80">{t.lead}</p>
-
-            <ul className="mt-10 max-w-[52ch] border-t border-paper/30">
-              {t.rules.map((rule, index) => (
-                <li
-                  key={rule}
-                  className="grid grid-cols-[auto_1fr] gap-4 border-b border-paper/30 py-4"
-                >
-                  <span aria-hidden className="figures text-paper/70">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span>{rule}</span>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <div className="col-span-4 md:col-span-6 lg:col-span-4 lg:col-start-9">
@@ -53,6 +39,19 @@ export function FreshnessBlock() {
                   </li>
                 );
               })}
+            </ul>
+            <ul className="mt-10 border-t border-paper/30">
+              {t.rules.map((rule, index) => (
+                <li
+                  key={rule}
+                  className="grid grid-cols-[auto_1fr] gap-4 border-b border-paper/30 py-4"
+                >
+                  <span aria-hidden className="figures text-paper/70">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{rule}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

@@ -166,10 +166,9 @@ export default async function ProductPage({ params }: Props) {
               <p className="mb-4 text-lg font-medium">{product.store.name}</p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
                 <dt className="text-muted">{t.store.address}</dt>
-                <dd>
-                  {product.store.address}
-                  <span className="text-muted">, {city}</span>
-                </dd>
+                <dd>{product.store.address}</dd>
+                <dt className="text-muted">{t.store.city}</dt>
+                <dd>{city}</dd>
                 <dt className="text-muted">{t.store.hours}</dt>
                 <dd>{product.store.workingHours}</dd>
                 {instagram && (

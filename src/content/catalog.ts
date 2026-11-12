@@ -114,6 +114,7 @@ export const productPage = {
   store: {
     title: "Магазин",
     address: "Адрес",
+    city: "Город",
     hours: "Часы работы",
     instagram: "Instagram",
     phone: "Телефон",
