@@ -18,17 +18,29 @@ describe("formatRelativeDate", () => {
     expect(formatRelativeDate(daysAgo(1), NOW)).toBe("вчера");
   });
 
-  it("склоняет дни по-русски", () => {
+  it("склоняет дни по-русски: «2 дня», а не «позавчера»", () => {
+    expect(formatRelativeDate(daysAgo(2), NOW)).toBe("2 дня назад");
     expect(formatRelativeDate(daysAgo(3), NOW)).toBe("3 дня назад");
     expect(formatRelativeDate(daysAgo(5), NOW)).toBe("5 дней назад");
+    expect(formatRelativeDate(daysAgo(13), NOW)).toBe("13 дней назад");
+  });
+
+  it("после двух недель считает неделями", () => {
+    expect(formatRelativeDate(daysAgo(14), NOW)).toBe("2 недели назад");
+    expect(formatRelativeDate(daysAgo(20), NOW)).toBe("2 недели назад");
+    expect(formatRelativeDate(daysAgo(21), NOW)).toBe("3 недели назад");
+    expect(formatRelativeDate(daysAgo(29), NOW)).toBe("4 недели назад");
+  });
+
+  it("дальше — месяцами и годами", () => {
+    expect(formatRelativeDate(daysAgo(30), NOW)).toBe("1 месяц назад");
+    expect(formatRelativeDate(daysAgo(75), NOW)).toBe("2 месяца назад");
+    expect(formatRelativeDate(daysAgo(200), NOW)).toBe("6 месяцев назад");
+    expect(formatRelativeDate(daysAgo(400), NOW)).toBe("1 год назад");
   });
 
   it("для дат из будущего (рассинхрон часов) не уходит в «через N дней»", () => {
     expect(formatRelativeDate(new Date(2026, 10, 12), NOW)).toBe("сегодня");
-  });
-
-  it("после двух недель переходит на короткую дату", () => {
-    expect(formatRelativeDate(daysAgo(20), NOW)).toBe(formatShortDate(daysAgo(20), NOW));
   });
 });
 

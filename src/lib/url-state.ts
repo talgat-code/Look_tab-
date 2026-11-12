@@ -1,6 +1,6 @@
 import type { ProductQuery, ProductSort } from "@/types";
 
-const SORTS: readonly ProductSort[] = ["newest", "price_asc", "price_desc"];
+const SORTS: readonly ProductSort[] = ["newest", "price_asc", "price_desc", "discount"];
 
 type RawParams = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -44,8 +44,8 @@ export function parseProductQuery(params: RawParams): ProductQuery {
     sizes: readList(params, "size"),
     styles: readList(params, "style"),
     category: readOne(params, "category") || undefined,
-    priceMin: readInt(params, "min", 0),
-    priceMax: readInt(params, "max", 0),
+    priceMin: readInt(params, "priceMin", 0),
+    priceMax: readInt(params, "priceMax", 0),
     onlyDiscounted: readFlag(params, "sale"),
     onlyLastSize: readFlag(params, "last"),
     onlyNew: readFlag(params, "new"),
@@ -66,8 +66,8 @@ export function toSearchParams(query: ProductQuery): URLSearchParams {
   if (query.sizes?.length) params.set("size", query.sizes.join(","));
   if (query.styles?.length) params.set("style", query.styles.join(","));
   if (query.category) params.set("category", query.category);
-  if (query.priceMin !== undefined) params.set("min", String(query.priceMin));
-  if (query.priceMax !== undefined) params.set("max", String(query.priceMax));
+  if (query.priceMin !== undefined) params.set("priceMin", String(query.priceMin));
+  if (query.priceMax !== undefined) params.set("priceMax", String(query.priceMax));
   if (query.onlyDiscounted) params.set("sale", "1");
   if (query.onlyLastSize) params.set("last", "1");
   if (query.onlyNew) params.set("new", "1");

@@ -5,7 +5,7 @@ import { parseProductQuery, toSearchParams } from "./url-state";
 describe("parseProductQuery", () => {
   it("разбирает полный набор фильтров", () => {
     const params = new URLSearchParams(
-      "q=худи&city=almaty&size=L,XL&style=streetwear,relaxed-fit&min=5000&max=18000&sale=1&sort=price_asc&page=2",
+      "q=худи&city=almaty&size=L,XL&style=streetwear,relaxed-fit&priceMin=5000&priceMax=18000&sale=1&sort=price_asc&page=2",
     );
     expect(parseProductQuery(params)).toEqual({
       text: "худи",
@@ -28,7 +28,9 @@ describe("parseProductQuery", () => {
   });
 
   it("отбрасывает некорректные значения вместо ошибки", () => {
-    const params = new URLSearchParams("min=abc&max=-5&page=0&sort=hack&sale=yes&size=,,");
+    const params = new URLSearchParams(
+      "priceMin=abc&priceMax=-5&page=0&sort=hack&sale=yes&size=,,",
+    );
     expect(parseProductQuery(params)).toEqual({});
   });
 

@@ -2,7 +2,14 @@
  * Все тексты интерфейса (русский). В компонентах и страницах русских строк быть не должно:
  * это проверяет ESLint (no-restricted-syntax). Казахский добавится как соседний файл kk.ts
  * с тем же типом — структуру менять не придётся.
+ *
+ * Тексты страниц лежат в соседних файлах (landing, catalog, leads, pages) и собираются здесь.
  */
+import { catalogPage, favorites, productPage } from "./catalog";
+import { landing } from "./landing";
+import { leads } from "./leads";
+import { pages } from "./pages";
+
 export const ru = {
   site: {
     name: "LookTap",
@@ -28,30 +35,41 @@ export const ru = {
     tryAgain: "Попробовать снова",
     from: "от",
     to: "до",
+    soon: "скоро",
+    optional: "необязательно",
+    opensInNewTab: "откроется в новой вкладке",
   },
 
   nav: {
     catalog: "Каталог",
-    collections: "Подборки",
-    stores: "Магазины",
     forStores: "Магазинам",
+    favorites: "Избранное",
+    about: "О проекте",
+    privacy: "Политика конфиденциальности",
+  },
+
+  header: {
+    /** aria-label ссылки на избранное: число добавляется, когда есть что считать. */
+    favorites: (count: number) => (count > 0 ? `Избранное, товаров: ${count}` : "Избранное"),
   },
 
   footer: {
     about:
       "LookTap помогает найти вещь нужного стиля, размера и цены в местных магазинах. Покупка происходит напрямую у продавца.",
+    stage: "Запускаемся в Алматы с первым магазином-партнёром.",
     sections: "Разделы",
-    contacts: "Алматы, Казахстан",
+    contactsTitle: "Контакты",
+    contactEmail: "Почта",
+    contactInstagram: "Instagram",
+    contactWhatsapp: "WhatsApp",
+    city: "Алматы, Казахстан",
     rights: (year: number) => `© ${year} LookTap`,
-    draft: "Сайт в разработке",
+    demo: "Демо-данные: магазины, цены и наличие в каталоге показаны для примера.",
   },
 
-  home: {
-    eyebrow: "Скоро",
-    title: "Найти вещь, а не листать витрины",
-    lead: "Каталог одежды из местных магазинов Алматы: по стилю, размеру и бюджету. Фото, цена, адрес и способ связи в одной карточке.",
-    status: "Сайт в разработке. Первая версия каталога откроется позже.",
-    designLink: "Открыть дизайн-кит",
+  demo: {
+    /** Пометка на карточках и в подвале, пока данные не настоящие. */
+    label: "Демо-данные",
   },
 
   product: {
@@ -61,16 +79,28 @@ export const ru = {
     oldPrice: "Старая цена",
     availableSizes: "Доступные размеры",
     photoPending: "Фото скоро",
+    photoAlt: (title: string, n: number) => `${title}, фото ${n}`,
     askAvailability: "Уточнить наличие",
     inStore: "Магазин",
   },
 
   contact: {
-    /** Текст, с которого начинается сообщение магазину в WhatsApp. */
-    availabilityMessage: (title: string, size?: string) =>
-      size
-        ? `Здравствуйте! Подскажите, есть ли в наличии «${title}», размер ${size}?`
-        : `Здравствуйте! Подскажите, есть ли в наличии «${title}»?`,
+    /**
+     * Сообщение магазину в WhatsApp. Размер, цвет и цена вставляются, если известны;
+     * цена уже отформатирована (formatPrice).
+     */
+    availabilityMessage: (
+      title: string,
+      details: { size?: string; color?: string; price?: string },
+    ) => {
+      const parts = [
+        title,
+        details.size ? `размер ${details.size}` : null,
+        details.color ?? null,
+        details.price ?? null,
+      ].filter(Boolean);
+      return `Здравствуйте! Увидел(а) на LookTap: ${parts.join(", ")}. Есть ли в наличии?`;
+    },
   },
 
   badges: {
@@ -114,11 +144,17 @@ export const ru = {
     notFoundText: "Возможно, ссылка устарела или вещь уже продана. Начните с главной.",
     errorCode: "Ошибка",
     errorTitle: "Что-то сломалось",
-    errorText:
-      "Мы уже знаем, что страница не загрузилась. Попробуйте обновить её или вернитесь на главную.",
+    errorText: "Страница не загрузилась. Попробуйте обновить её или вернитесь на главную.",
   },
 
   /** Тексты служебной страницы /design (только dev). */
+  landing,
+  catalogPage,
+  productPage,
+  favorites,
+  leads,
+  pages,
+
   design: {
     pageTitle: "Дизайн-кит",
     lead: "Витрина визуального языка LookTap. Страница существует только в режиме разработки: в production она отдаёт 404.",

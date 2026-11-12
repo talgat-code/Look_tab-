@@ -1,4 +1,4 @@
-export type ProductSort = "newest" | "price_asc" | "price_desc";
+export type ProductSort = "newest" | "price_asc" | "price_desc" | "discount";
 
 export interface ProductQuery {
   /** Поиск по названию, описанию, магазину, категории и подборкам. */

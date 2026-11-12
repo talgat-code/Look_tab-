@@ -10,6 +10,7 @@ import {
   isDiscounted,
   isNewProduct,
   isPurchasable,
+  isStale,
 } from "./product";
 
 const NOW = new Date(2026, 10, 10, 12, 0);
@@ -114,5 +115,19 @@ describe("isNewProduct", () => {
   it("не новинка позже 14 дней или с датой из будущего", () => {
     expect(isNewProduct(added(15), NOW)).toBe(false);
     expect(isNewProduct(added(-3), NOW)).toBe(false);
+  });
+});
+
+describe("isStale", () => {
+  const updated = (days: number) => ({ updatedAt: new Date(2026, 10, 10 - days, 9).toISOString() });
+
+  it("данные свежие до 14 дней включительно", () => {
+    expect(isStale(updated(0), NOW)).toBe(false);
+    expect(isStale(updated(14), NOW)).toBe(false);
+  });
+
+  it("старше 14 дней — устарели", () => {
+    expect(isStale(updated(15), NOW)).toBe(true);
+    expect(isStale(updated(60), NOW)).toBe(true);
   });
 });

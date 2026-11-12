@@ -303,3 +303,105 @@ describe("listByIds и getFacets", () => {
     });
   });
 });
+
+describe("сортировка по скидке", () => {
+  const r = repo([
+    product("small", { price: 9000, oldPrice: 10000, createdAt: iso(1) }),
+    product("big", { price: 5000, oldPrice: 10000, createdAt: iso(50) }),
+    product("none", { price: 3000, createdAt: iso(2) }),
+    product("mid", { price: 7000, oldPrice: 10000, createdAt: iso(20) }),
+  ]);
+
+  it("сначала большая скидка, без скидки в конце", async () => {
+    expect(await ids(r.list({ sort: "discount" }))).toEqual(["big", "mid", "small", "none"]);
+  });
+});
+
+describe("доступ к недоступным товарам", () => {
+  const r = repo([
+    product("ok"),
+    product("sold", { status: "sold_out" }),
+    product("hidden", { status: "hidden" }),
+    product("empty", { variants: [{ size: "M", color: "x", inStock: false }] }),
+  ]);
+
+  it("getBySlug с includeUnavailable отдаёт sold_out, hidden и товар без размеров", async () => {
+    expect((await r.getBySlug("slug-sold", { includeUnavailable: true }))?.status).toBe("sold_out");
+    expect((await r.getBySlug("slug-hidden", { includeUnavailable: true }))?.status).toBe("hidden");
+    expect(await r.getBySlug("slug-empty", { includeUnavailable: true })).not.toBeNull();
+    expect(await r.getBySlug("slug-missing", { includeUnavailable: true })).toBeNull();
+  });
+
+  it("без includeUnavailable они по-прежнему скрыты", async () => {
+    expect(await r.getBySlug("slug-sold")).toBeNull();
+    expect(await r.getBySlug("slug-hidden")).toBeNull();
+  });
+
+  it("listByIds с includeUnavailable сохраняет порядок и пропускает только неизвестные", async () => {
+    const result = await r.listByIds(["hidden", "zzz", "ok", "sold"], { includeUnavailable: true });
+    expect(result.map((item) => item.id)).toEqual(["hidden", "ok", "sold"]);
+  });
+});
+
+describe("listSimilar", () => {
+  const r = repo([
+    product("base", { storeId: "s1", styles: ["streetwear", "classic"] }),
+    product("both", { storeId: "s2", styles: ["streetwear", "classic"], createdAt: iso(40) }),
+    product("one-new", { storeId: "s2", styles: ["streetwear"], createdAt: iso(1) }),
+    product("one-old", { storeId: "s2", styles: ["classic"], createdAt: iso(60) }),
+    product("same-store", { storeId: "s1", styles: ["streetwear", "classic"] }),
+    product("other-style", { storeId: "s2", styles: ["sport"] }),
+    product("sold", { storeId: "s2", styles: ["streetwear"], status: "sold_out" }),
+  ]);
+
+  it("тот же стиль, другой магазин, только доступные; больше общих подборок — выше, затем новее", async () => {
+    const result = await r.listSimilar("base");
+    expect(result.map((item) => item.id)).toEqual(["both", "one-new", "one-old"]);
+  });
+
+  it("уважает limit", async () => {
+    expect(await r.listSimilar("base", 2)).toHaveLength(2);
+    expect(await r.listSimilar("base", 0)).toEqual([]);
+  });
+
+  it("для неизвестного товара или товара без стилей пусто", async () => {
+    expect(await r.listSimilar("nope")).toEqual([]);
+    const bare = repo([product("a", { styles: [] }), product("b", { storeId: "s2" })]);
+    expect(await bare.listSimilar("a")).toEqual([]);
+  });
+
+  it("не возвращает сам товар", async () => {
+    expect((await r.listSimilar("base")).some((item) => item.id === "base")).toBe(false);
+  });
+});
+
+describe("countByStyle", () => {
+  const r = repo([
+    product("a", { styles: ["streetwear"] }),
+    product("b", { styles: ["streetwear", "classic"] }),
+    product("c", { styles: ["classic"], status: "sold_out" }),
+    product("d", { styles: ["streetwear"], storeId: "s2" }),
+  ]);
+
+  it("считает только доступные товары; подборки без товаров дают 0", async () => {
+    expect(await r.countByStyle()).toEqual({ streetwear: 3, classic: 1 });
+  });
+
+  it("учитывает город", async () => {
+    expect(await r.countByStyle({ city: "astana" })).toEqual({ streetwear: 1, classic: 0 });
+  });
+});
+
+describe("resolveImages", () => {
+  it("подменяет фото товара функцией, но не меняет остальное", async () => {
+    const withImages = createMockProductRepository({
+      products: [product("a")],
+      stores,
+      categories,
+      collections,
+      resolveImages: (p) => [{ src: `/images/${p.slug}.jpg`, alt: "alt" }],
+    });
+    const found = await withImages.getBySlug("slug-a");
+    expect(found?.images).toEqual([{ src: "/images/slug-a.jpg", alt: "alt" }]);
+  });
+});

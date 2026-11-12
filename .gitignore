@@ -40,3 +40,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# заявки магазинов (пилот, см. docs/DECISIONS.md)
+/data/
+
+# тяжёлые скриншоты проверки вёрстки
+/docs/screenshots/*.png
+
+# playwright
+/test-results/
+/playwright-report/

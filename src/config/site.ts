@@ -16,8 +16,32 @@ export const siteConfig = {
   defaultCity: "almaty",
 } as const;
 
-/** Города запуска. Новый город = новая строка здесь + магазины с таким city. */
-export const cities: readonly City[] = [{ slug: "almaty", name: "Алматы" }];
+/**
+ * Пока данные берутся из моков, сайт обязан об этом говорить: пометка «Демо-данные» в подвале
+ * и на карточках. Выключается только явным NEXT_PUBLIC_DEMO_DATA=false (когда подключены
+ * реальные данные). Значение подставляется на этапе сборки.
+ */
+export const isDemoData = process.env.NEXT_PUBLIC_DEMO_DATA !== "false";
+
+/**
+ * Контакты проекта. TODO: заменить заглушки реальными данными до публикации.
+ * Адрес `.example` и номер из нулей намеренно не настоящие.
+ */
+export const contacts = {
+  email: "hello@looktap.example",
+  instagram: "looktap.almaty",
+  /** Только цифры, для wa.me. */
+  whatsapp: "77000000000",
+  /** Как показываем номер на странице. */
+  whatsappDisplay: "+7 700 000 00 00",
+} as const;
+
+/** Города. Новый город = новая строка здесь + магазины с таким city. */
+export const cities: readonly City[] = [
+  { slug: "almaty", name: "Алматы", available: true },
+  { slug: "astana", name: "Астана", available: false },
+  { slug: "shymkent", name: "Шымкент", available: false },
+];
 
 export function getCity(slug: string): City | undefined {
   return cities.find((city) => city.slug === slug);

@@ -4,6 +4,9 @@ import { daysBetween } from "./format-date";
 /** Сколько дней товар считается новинкой. */
 export const NEW_PRODUCT_DAYS = 14;
 
+/** Сколько дней данные магазина считаются свежими; дольше — просим уточнить наличие. */
+export const STALE_AFTER_DAYS = 14;
+
 /** Порядок буквенных размеров; числовые (талия) идут по возрастанию после них. */
 const LETTER_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
@@ -61,4 +64,9 @@ export function isDiscounted(product: Pick<Product, "price" | "oldPrice">): bool
 export function isNewProduct(product: Pick<Product, "createdAt">, now: Date = new Date()): boolean {
   const days = daysBetween(product.createdAt, now);
   return days >= 0 && days <= NEW_PRODUCT_DAYS;
+}
+
+/** Магазин давно не подтверждал наличие: на карточке показываем предупреждение. */
+export function isStale(product: Pick<Product, "updatedAt">, now: Date = new Date()): boolean {
+  return daysBetween(product.updatedAt, now) > STALE_AFTER_DAYS;
 }

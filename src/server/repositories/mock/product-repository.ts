@@ -1,5 +1,6 @@
 import {
   compareSizes,
+  getDiscountPercent,
   getInStockSizes,
   hasLastSize,
   isDiscounted,
@@ -10,6 +11,7 @@ import type {
   Category,
   Paginated,
   Product,
+  ProductImage,
   ProductQuery,
   ProductWithStore,
   Store,
@@ -20,6 +22,7 @@ import { matchesText } from "./search";
 
 export const DEFAULT_PAGE_SIZE = 12;
 export const MAX_PAGE_SIZE = 60;
+export const DEFAULT_SIMILAR_LIMIT = 4;
 
 interface MockProductData {
   products: readonly Product[];
@@ -28,6 +31,8 @@ interface MockProductData {
   collections: readonly StyleCollection[];
   /** Источник «текущего момента» — подменяется в тестах. */
   now?: () => Date;
+  /** Подменяет images товара (например, фото из public/images/products). */
+  resolveImages?: (product: Product) => ProductImage[];
 }
 
 export function createMockProductRepository(data: MockProductData): ProductRepository {
@@ -36,13 +41,17 @@ export function createMockProductRepository(data: MockProductData): ProductRepos
   const categoryTitles = new Map(data.categories.map((c) => [c.slug, c.title]));
   const collectionTitles = new Map(data.collections.map((c) => [c.slug, c.title]));
 
-  /** Только доступные товары, с магазином. Товар без магазина — битые данные, пропускаем. */
-  function available(): ProductWithStore[] {
+  /** Все товары с магазином и фото. Товар без магазина — битые данные, пропускаем. */
+  function everything(): ProductWithStore[] {
     return data.products.flatMap((product) => {
       const store = storesById.get(product.storeId);
-      return store && isPurchasable(product) ? [{ ...product, store }] : [];
+      if (!store) return [];
+      const images = data.resolveImages ? data.resolveImages(product) : product.images;
+      return [{ ...product, images, store }];
     });
   }
+
+  const available = () => everything().filter((item) => isPurchasable(item));
 
   function searchableText(item: ProductWithStore): string {
     return [
@@ -87,6 +96,8 @@ export function createMockProductRepository(data: MockProductData): ProductRepos
         return copy.sort((a, b) => a.price - b.price || byNewest(a, b));
       case "price_desc":
         return copy.sort((a, b) => b.price - a.price || byNewest(a, b));
+      case "discount":
+        return copy.sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a) || byNewest(a, b));
       case "newest":
       default:
         return copy.sort(byNewest);
@@ -117,16 +128,43 @@ export function createMockProductRepository(data: MockProductData): ProductRepos
       };
     },
 
-    async getBySlug(slug) {
-      return available().find((item) => item.slug === slug) ?? null;
+    async getBySlug(slug, options = {}) {
+      const pool = options.includeUnavailable ? everything() : available();
+      return pool.find((item) => item.slug === slug) ?? null;
     },
 
-    async listByIds(ids) {
-      const byId = new Map(available().map((item) => [item.id, item]));
+    async listByIds(ids, options = {}) {
+      const pool = options.includeUnavailable ? everything() : available();
+      const byId = new Map(pool.map((item) => [item.id, item]));
       return ids.flatMap((id) => {
         const item = byId.get(id);
         return item ? [item] : [];
       });
+    },
+
+    async listSimilar(productId, limit = DEFAULT_SIMILAR_LIMIT) {
+      const base = everything().find((item) => item.id === productId);
+      if (!base || base.styles.length === 0) return [];
+      return available()
+        .filter((item) => item.id !== base.id && item.storeId !== base.storeId)
+        .map((item) => ({
+          item,
+          shared: item.styles.filter((slug) => base.styles.includes(slug)).length,
+        }))
+        .filter(({ shared }) => shared > 0)
+        .sort((a, b) => b.shared - a.shared || byNewest(a.item, b.item))
+        .slice(0, Math.max(limit, 0))
+        .map(({ item }) => item);
+    },
+
+    async countByStyle(scope: FacetsScope = {}) {
+      const items = available().filter((item) => !scope.city || item.store.city === scope.city);
+      return Object.fromEntries(
+        data.collections.map((collection) => [
+          collection.slug,
+          items.filter((item) => item.styles.includes(collection.slug)).length,
+        ]),
+      );
     },
 
     async getFacets(scope: FacetsScope = {}): Promise<CatalogFacets> {

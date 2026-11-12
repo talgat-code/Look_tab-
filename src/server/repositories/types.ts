@@ -24,8 +24,17 @@ export interface CatalogFacets {
 }
 
 export interface FacetsScope {
-  /** Считать фасеты только для товаров магазинов этого города. */
+  /** Считать только товары магазинов этого города. */
   city?: string;
+}
+
+export interface LookupOptions {
+  /**
+   * Вернуть и недоступные товары (sold_out, hidden, active без размеров).
+   * Нужно странице товара («Нет в наличии») и избранному. Решение, что показывать
+   * для hidden, принимает вызывающий код: репозиторий отдаёт данные как есть.
+   */
+  includeUnavailable?: boolean;
 }
 
 export interface ProductRepository {
@@ -34,10 +43,17 @@ export interface ProductRepository {
    * хотя бы один размер в наличии): проданное и скрытое в выдачу не попадает.
    */
   list(query?: ProductQuery): Promise<Paginated<ProductWithStore>>;
-  /** Карточка товара. null, если товара нет или он недоступен. */
-  getBySlug(slug: string): Promise<ProductWithStore | null>;
-  /** Для избранного: порядок как в `ids`, недоступные товары пропускаются. */
-  listByIds(ids: readonly string[]): Promise<ProductWithStore[]>;
+  /** Карточка товара. null, если товара нет (или он недоступен и includeUnavailable не задан). */
+  getBySlug(slug: string, options?: LookupOptions): Promise<ProductWithStore | null>;
+  /** Для избранного: порядок как в `ids`, неизвестные id пропускаются. */
+  listByIds(ids: readonly string[], options?: LookupOptions): Promise<ProductWithStore[]>;
+  /**
+   * Похожие вещи: общий стиль, другой магазин, только доступные. Чем больше общих
+   * подборок, тем выше; при равенстве новее выше.
+   */
+  listSimilar(productId: string, limit?: number): Promise<ProductWithStore[]>;
+  /** Сколько доступных товаров в каждой подборке (по slug); подборки без товаров дают 0. */
+  countByStyle(scope?: FacetsScope): Promise<Record<string, number>>;
   getFacets(scope?: FacetsScope): Promise<CatalogFacets>;
 }
 

@@ -20,16 +20,17 @@ export function formatShortDate(date: Date | string, now: Date = new Date()): st
 }
 
 /**
- * «сегодня», «вчера», «3 дня назад»; для давних дат — короткая дата.
+ * «сегодня», «вчера», «2 дня назад», «3 недели назад», «2 месяца назад».
  * Слова даёт Intl, поэтому в коде нет захардкоженных русских строк.
+ * «Вчера» и «сегодня» — идиомы; дальше всегда числом («2 дня», а не «позавчера»).
  */
 export function formatRelativeDate(date: Date | string, now: Date = new Date()): string {
-  const days = daysBetween(date, now);
-  if (days <= 14) {
-    return new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" }).format(
-      -Math.max(days, 0),
-      "day",
-    );
-  }
-  return formatShortDate(date, now);
+  const days = Math.max(daysBetween(date, now), 0);
+  const auto = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
+  const always = new Intl.RelativeTimeFormat(LOCALE, { numeric: "always" });
+  if (days <= 1) return auto.format(-days, "day");
+  if (days < 14) return always.format(-days, "day");
+  if (days < 30) return always.format(-Math.floor(days / 7), "week");
+  if (days < 365) return always.format(-Math.floor(days / 30), "month");
+  return always.format(-Math.floor(days / 365), "year");
 }

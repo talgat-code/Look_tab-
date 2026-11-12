@@ -1,35 +1,33 @@
-import { isDev } from "./site";
-
 /** Адреса страниц. Меняются только здесь. */
 export const routes = {
   home: "/",
   catalog: "/catalog",
-  collections: "/collections",
-  collection: (slug: string) => `/collections/${slug}`,
-  stores: "/stores",
-  store: (slug: string) => `/stores/${slug}`,
-  product: (slug: string) => `/catalog/${slug}`,
-  forStores: "/for-stores",
+  /** Подборка — это каталог с фильтром по стилю. */
+  collection: (slug: string) => `/catalog?style=${slug}`,
+  product: (slug: string) => `/product/${slug}`,
+  favorites: "/favorites",
+  forStores: "/#for-stores",
+  about: "/about",
+  privacy: "/privacy",
   design: "/design",
 } as const;
 
-export type NavKey = "catalog" | "collections" | "stores" | "forStores";
+export type NavKey = "catalog" | "forStores";
 
 export interface NavItem {
   key: NavKey;
   href: string;
-  /** false — страница ещё не сделана (см. docs/ROADMAP.md); в production пункт скрыт. */
-  live: boolean;
 }
 
+/** Пункты основного меню. «Избранное» со счётчиком шапка рисует отдельно. */
 export const navItems: readonly NavItem[] = [
-  { key: "catalog", href: routes.catalog, live: false },
-  { key: "collections", href: routes.collections, live: false },
-  { key: "stores", href: routes.stores, live: false },
-  { key: "forStores", href: routes.forStores, live: false },
+  { key: "catalog", href: routes.catalog },
+  { key: "forStores", href: routes.forStores },
 ];
 
-/** В dev показываем и запланированные пункты, чтобы видеть итоговую шапку. */
-export function getNavItems(includePlanned: boolean = isDev): NavItem[] {
-  return navItems.filter((item) => item.live || includePlanned);
-}
+export type FooterLinkKey = "about" | "privacy";
+
+export const footerLinks: readonly { key: FooterLinkKey; href: string }[] = [
+  { key: "about", href: routes.about },
+  { key: "privacy", href: routes.privacy },
+];
