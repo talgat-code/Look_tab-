@@ -104,6 +104,7 @@ async function CatalogResults({
             <ProductGrid
               products={result.items}
               now={now}
+              headingLevel={2}
               className="lg:grid-cols-3 xl:grid-cols-4"
               getHref={(product) => routes.product(product.slug)}
               renderAction={(product) => (

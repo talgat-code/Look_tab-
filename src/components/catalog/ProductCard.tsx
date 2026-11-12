@@ -26,6 +26,8 @@ interface ProductCardProps {
   now?: Date;
   /** Первые карточки над сгибом грузим сразу. */
   priority?: boolean;
+  /** Уровень заголовка названия: h2, если над сеткой только h1 (каталог, избранное), иначе h3. */
+  headingLevel?: 2 | 3;
   className?: string;
 }
 
@@ -34,7 +36,16 @@ interface ProductCardProps {
  * Ссылка растянута на всю карточку (::after), поэтому в доступном дереве это одна ссылка с названием.
  * Устаревшие данные (старше 14 дней) подсвечены акцентом.
  */
-export function ProductCard({ product, href, action, now, priority, className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  href,
+  action,
+  now,
+  priority,
+  headingLevel = 3,
+  className,
+}: ProductCardProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const discount = getDiscountPercent(product);
   const lastSize = hasLastSize(product);
   const isNew = isNewProduct(product, now);
@@ -68,7 +79,7 @@ export function ProductCard({ product, href, action, now, priority, className }:
 
       <div className="mt-3 flex flex-col gap-1.5">
         <p className="label-mono text-muted">{product.store.name}</p>
-        <h3 className="text-base leading-snug font-medium text-balance">
+        <Heading className="text-base leading-snug font-medium text-balance">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0 hover:underline">
               {product.title}
@@ -76,7 +87,7 @@ export function ProductCard({ product, href, action, now, priority, className }:
           ) : (
             product.title
           )}
-        </h3>
+        </Heading>
         <PriceTag price={product.price} oldPrice={product.oldPrice} />
         {sizes.length > 0 && (
           <p className="figures text-xs text-muted">
@@ -87,7 +98,7 @@ export function ProductCard({ product, href, action, now, priority, className }:
         <p className={cn("text-xs", stale ? "font-medium text-accent" : "text-muted")}>
           {ru.product.updated(formatRelativeDate(product.updatedAt, now))}
         </p>
-        {isDemoData && <p className="label-mono text-muted/80">{ru.demo.label}</p>}
+        {isDemoData && <p className="label-mono text-muted">{ru.demo.label}</p>}
       </div>
     </article>
   );

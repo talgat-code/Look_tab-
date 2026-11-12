@@ -11,6 +11,8 @@ interface ProductGridProps {
   /** Кнопка поверх фото каждой карточки (например, «в избранное»). */
   renderAction?: (product: ProductWithStore) => ReactNode;
   now?: Date;
+  /** См. ProductCard: h2, если над сеткой нет заголовка второго уровня. */
+  headingLevel?: 2 | 3;
   className?: string;
 }
 
@@ -18,7 +20,14 @@ const gridClasses =
   "grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4";
 
 /** Сетка каталога: 2 колонки на телефоне, 3 на планшете, 4 на десктопе. */
-export function ProductGrid({ products, getHref, renderAction, now, className }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  getHref,
+  renderAction,
+  now,
+  headingLevel,
+  className,
+}: ProductGridProps) {
   return (
     <ul className={cn(gridClasses, className)}>
       {products.map((product, index) => (
@@ -28,6 +37,7 @@ export function ProductGrid({ products, getHref, renderAction, now, className }:
             href={getHref?.(product)}
             action={renderAction?.(product)}
             now={now}
+            headingLevel={headingLevel}
             priority={index < 4}
           />
         </li>

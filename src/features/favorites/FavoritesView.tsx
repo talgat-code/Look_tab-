@@ -28,7 +28,7 @@ const useHydrated = () =>
  * Страница избранного. Список id берётся из localStorage, сами товары приходят с сервера
  * (GET /api/products?ids=…), потому что цена и наличие могли измениться с момента сохранения.
  */
-export function FavoritesView() {
+function FavoritesContent() {
   const hydrated = useHydrated();
   const { ids, remove } = useFavorites();
   const [attempt, setAttempt] = useState(0);
@@ -62,6 +62,7 @@ export function FavoritesView() {
   if (ids.length === 0) {
     return (
       <EmptyState
+        compact
         icon={<Heart />}
         title={t.empty.title}
         description={t.empty.text}
@@ -81,6 +82,7 @@ export function FavoritesView() {
   if ("failed" in loaded) {
     return (
       <EmptyState
+        compact
         title={t.error.title}
         description={t.error.text}
         action={<Button onClick={() => setAttempt((n) => n + 1)}>{ru.common.tryAgain}</Button>}
@@ -100,6 +102,7 @@ export function FavoritesView() {
       {available.length > 0 && (
         <ProductGrid
           products={available}
+          headingLevel={2}
           getHref={(product) => routes.product(product.slug)}
           renderAction={(product) => (
             <FavoriteButton productId={product.id} title={product.title} />
@@ -143,6 +146,18 @@ export function FavoritesView() {
           </ul>
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * Высота резервируется, пока список ещё не прочитан из localStorage и не загружен с сервера:
+ * иначе подвал «прыгает» при подмене скелетона итоговым содержимым.
+ */
+export function FavoritesView() {
+  return (
+    <div className="min-h-96">
+      <FavoritesContent />
     </div>
   );
 }
