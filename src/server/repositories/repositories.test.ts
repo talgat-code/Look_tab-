@@ -110,18 +110,20 @@ describe("productRepository на моках", () => {
       onlyDiscounted: true,
       city: "almaty",
     });
-    expect(result.items.map((item) => item.slug)).toEqual(["hudi-svobodnogo-kroya-grafit"]);
+    expect(result.items.map((item) => item.slug)).toEqual(["hudi-bazovoe-futer"]);
   });
 
   it("находит товары по свободному тексту", async () => {
     const result = await productRepository.list({ text: "джинсы" });
-    expect(result.items.length).toBeGreaterThanOrEqual(2);
+    expect(result.items.length).toBeGreaterThanOrEqual(1);
   });
 
   it("возвращает карточку по slug и null для скрытого", async () => {
-    expect((await productRepository.getBySlug("hudi-bazovoe-futer"))?.store.slug).toBe("basis");
-    expect(await productRepository.getBySlug("vodolazka-trikotazh")).toBeNull();
-    expect(await productRepository.getBySlug("kurtka-stegannaya")).toBeNull();
+    expect((await productRepository.getBySlug("hudi-bazovoe-futer"))?.store.slug).toBe(
+      "step-bright",
+    );
+    expect(await productRepository.getBySlug("top-v-rubchik-zhenskij")).toBeNull();
+    expect(await productRepository.getBySlug("kurtka-steganaya-muzhskaya")).toBeNull();
   });
 
   it("отдаёт фасеты для фильтров", async () => {
@@ -135,8 +137,8 @@ describe("остальные репозитории", () => {
   it("storeRepository", async () => {
     expect(await storeRepository.list({ city: "almaty" })).toHaveLength(3);
     expect(await storeRepository.list({ city: "astana" })).toHaveLength(0);
-    expect((await storeRepository.getBySlug("basis"))?.id).toBe("store-basis");
-    expect((await storeRepository.getById("store-dala-street"))?.slug).toBe("dala-street");
+    expect((await storeRepository.getBySlug("step-bright"))?.id).toBe("store-step-bright");
+    expect((await storeRepository.getById("store-goldandblack"))?.slug).toBe("goldandblack");
     expect(await storeRepository.getBySlug("nope")).toBeNull();
   });
 

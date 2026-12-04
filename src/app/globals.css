@@ -226,6 +226,28 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Визуальный фон Hero: subtle geometric pattern. */
+.hero-visual {
+  background:
+    radial-gradient(ellipse 80% 60% at 85% 20%, rgba(186, 56, 32, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 10% 80%, rgba(102, 98, 90, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-deep) 100%);
+}
+
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 79px,
+    var(--color-line) 79px,
+    var(--color-line) 80px
+  );
+  opacity: 0.3;
+}
+
 /* Уважаем системную настройку «уменьшить движение». */
 @media (prefers-reduced-motion: reduce) {
   *,

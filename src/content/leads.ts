@@ -8,7 +8,7 @@ export const leads = {
     phone: "Телефон или WhatsApp",
     phoneHint: "Формат +7 (700) 000-00-00",
     instagram: "Instagram магазина",
-    instagramHint: "Только имя профиля, например basis.almaty",
+    instagramHint: "Только имя профиля, например step_bright",
     message: "Сообщение",
     messageHint: "Что продаёте, сколько вещей, как удобнее связаться",
   },

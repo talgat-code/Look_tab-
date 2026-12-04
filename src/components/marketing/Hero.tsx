@@ -12,19 +12,16 @@ export interface HeroExample {
 }
 
 interface HeroProps {
-  /** Форма поиска (клиентский компонент). */
   search: ReactNode;
   examples: readonly HeroExample[];
 }
 
-/**
- * Первый экран. Композиция: заголовок на всю ширину, подзаголовок со смещением вправо,
- * поиск полосой с вертикальными разделителями, ниже примеры запросов.
- */
 export function Hero({ search, examples }: HeroProps) {
   return (
-    <section aria-labelledby="hero-title">
-      <Container className="pt-section pb-section-sm">
+    <section aria-labelledby="hero-title" className="relative overflow-hidden">
+      <div className="hero-visual pointer-events-none absolute inset-0" aria-hidden />
+
+      <Container className="relative pt-section pb-section-sm">
         <p className="mb-6 label-mono text-muted">{t.eyebrow}</p>
         <h1 id="hero-title" className="font-display text-display-lg text-balance lg:max-w-[22ch]">
           {t.title}

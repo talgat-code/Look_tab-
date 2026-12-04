@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const HOODIE = "Худи свободного кроя, графит";
-const HOODIE_SLUG = "hudi-svobodnogo-kroya-grafit";
+const HOODIE = "Худи базовое на плотном футере";
+const HOODIE_SLUG = "hudi-bazovoe-futer";
 
 /** На странице нет горизонтальной прокрутки. */
 async function expectNoHorizontalScroll(page: Page) {
@@ -35,12 +35,12 @@ test.describe("главный сценарий покупателя", () => {
     expect(params.get("priceMax")).toBe("18000");
     await expect(page.getByRole("heading", { level: 1, name: "Каталог" })).toBeVisible();
     // «худи» находит и свитшот: у него категория «Худи и свитшоты».
-    await expect(page.getByText(/Найдено: 3/)).toBeVisible();
+    await expect(page.getByText(/Найдено: 2/)).toBeVisible();
 
-    // 3. Ещё фильтр в боковой панели: «только со скидкой» оставляет две вещи.
+    // 3. Ещё фильтр в боковой панели: «только со скидкой» оставляет одну вещь.
     await page.getByLabel("Только со скидкой").check();
     await expect(page).toHaveURL(/sale=1/);
-    await expect(page.getByText(/Найдено: 2/)).toBeVisible();
+    await expect(page.getByText(/Найдено: 1/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Со скидкой" })).toBeVisible();
 
     // 4. Карточка товара.
@@ -109,12 +109,12 @@ test.describe("«Уточнить наличие»", () => {
     const link = page.getByRole("link", { name: /Уточнить наличие/ });
     const href = (await link.getAttribute("href"))!;
     const url = new URL(href);
-    expect(url.origin + url.pathname).toBe("https://wa.me/77000000002");
+    expect(url.origin + url.pathname).toBe("https://wa.me/77064284599");
     const text = url.searchParams.get("text")!;
     expect(text).toContain("Увидел(а) на LookTap");
     expect(text).toContain(HOODIE);
     expect(text).toContain("размер L");
-    expect(text).toContain("17 900 ₸");
+    expect(text).toContain("16 900 ₸");
     expect(text).toContain("Есть ли в наличии?");
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noopener/);
@@ -130,7 +130,7 @@ test.describe("«Уточнить наличие»", () => {
 
 test.describe("страница товара: особые случаи", () => {
   test("скрытый товар — 404", async ({ page }) => {
-    const response = await page.goto("/product/vodolazka-trikotazh");
+    const response = await page.goto("/product/top-v-rubchik-zhenskij");
     expect(response?.status()).toBe(404);
   });
 
@@ -140,15 +140,17 @@ test.describe("страница товара: особые случаи", () => 
   });
 
   test("проданный товар: «Нет в наличии» и похожие вещи, кнопки покупки нет", async ({ page }) => {
-    await page.goto("/product/kurtka-stegannaya");
-    await expect(page.getByRole("heading", { level: 1, name: "Стёганая куртка" })).toBeVisible();
+    await page.goto("/product/kurtka-steganaya-muzhskaya");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Стёганая мужская куртка" }),
+    ).toBeVisible();
     await expect(page.getByText("Нет в наличии").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Похожие вещи" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Уточнить наличие/ })).toHaveCount(0);
   });
 
   test("данные старше двух недель: заметное предупреждение", async ({ page }) => {
-    await page.goto("/product/pidzhak-pryamogo-kroya");
+    await page.goto("/product/kostyum-zhenskij-bryuchnyj");
     await expect(page.getByText("Данные могли устареть, уточните наличие")).toBeVisible();
   });
 
@@ -165,7 +167,7 @@ test.describe("страница товара: особые случаи", () => 
       .flat()
       .find((x) => x["@type"] === "Product");
     expect(product.offers.priceCurrency).toBe("KZT");
-    expect(product.offers.price).toBe(17900);
+    expect(product.offers.price).toBe(16900);
     expect(product.offers.availability).toBe("https://schema.org/InStock");
   });
 });

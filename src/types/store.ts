@@ -16,6 +16,8 @@ export interface Store {
   whatsapp: string;
   /** Имя профиля без "@" и без URL. */
   instagram?: string;
+  /** Путь к логотипу магазина относительно /public, e.g. "/images/stores/shop.jpg". */
+  logo?: string;
   workingHours: string;
   description: string;
   coordinates?: StoreCoordinates;

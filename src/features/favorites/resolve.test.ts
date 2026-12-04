@@ -35,8 +35,8 @@ describe("resolveFavorites", () => {
   it("доступный, проданный, скрытый и неизвестный: у каждого своё состояние, порядок сохранён", async () => {
     const ids = [
       await idOf("hudi-bazovoe-futer"),
-      await idOf("kurtka-stegannaya"), // sold_out
-      await idOf("vodolazka-trikotazh"), // hidden
+      await idOf("kurtka-steganaya-muzhskaya"), // sold_out
+      await idOf("top-v-rubchik-zhenskij"), // hidden
       "p-unknown",
     ];
     const entries = await resolveFavorites(ids);
@@ -49,12 +49,12 @@ describe("resolveFavorites", () => {
   });
 
   it("для скрытого товара данные не отдаются", async () => {
-    const id = await idOf("vodolazka-trikotazh");
+    const id = await idOf("top-v-rubchik-zhenskij");
     expect(await resolveFavorites([id])).toEqual([{ id, state: "gone" }]);
   });
 
   it("у проданного есть товар, чтобы показать название", async () => {
-    const [entry] = await resolveFavorites([await idOf("kurtka-stegannaya")]);
+    const [entry] = await resolveFavorites([await idOf("kurtka-steganaya-muzhskaya")]);
     expect(entry?.state === "sold_out" && entry.product.title).toBeTruthy();
   });
 

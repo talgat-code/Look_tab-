@@ -11,12 +11,7 @@ import { Wordmark } from "./Wordmark";
 interface HeaderProps {
   items: readonly NavItem[];
   cityName: string;
-  /**
-   * Ссылка «Избранное» со счётчиком. Компонент клиентский и живёт в features/favorites,
-   * поэтому приходит слотом: components не импортируют features.
-   */
   favorites?: ReactNode;
-  /** false — шапка не липнет к верху (для витрины в /design). */
   sticky?: boolean;
   className?: string;
 }
@@ -26,7 +21,11 @@ export function Header({ items, cityName, favorites, sticky = true, className }:
 
   return (
     <header
-      className={cn("z-40 border-b border-line bg-paper", sticky && "sticky top-0", className)}
+      className={cn(
+        "z-40 border-b border-line bg-paper/95 backdrop-blur-sm",
+        sticky && "sticky top-0",
+        className,
+      )}
     >
       <Container className="flex h-16 items-center justify-between gap-4">
         <Wordmark />

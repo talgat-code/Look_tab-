@@ -8,4 +8,6 @@ export const categories: Category[] = [
   { slug: "knitwear", title: "Трикотаж" },
   { slug: "outerwear", title: "Верхняя одежда" },
   { slug: "sportswear", title: "Спортивная одежда" },
+  { slug: "suits", title: "Костюмы" },
+  { slug: "dresses", title: "Платья" },
 ];

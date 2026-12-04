@@ -94,7 +94,7 @@ export default async function DesignPage() {
   const [plain, saleLast, fresh] = await Promise.all([
     productRepository.getBySlug("hudi-bazovoe-futer"),
     productRepository.getBySlug("dzhinsy-pryamye-temnyj-denim"),
-    productRepository.getBySlug("futbolka-begovaya"),
+    productRepository.getBySlug("rubashka-flanelka-kletka"),
   ]);
   const stateCards = [
     { label: t.cards.noDiscount, product: plain },

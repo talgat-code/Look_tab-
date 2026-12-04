@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { isDemoData } from "@/config/site";
@@ -18,24 +19,14 @@ import { ProductImage } from "./ProductImage";
 
 interface ProductCardProps {
   product: ProductWithStore;
-  /** Адрес карточки товара. Без него карточка не кликабельна (витрина, превью). */
   href?: string;
-  /** Кнопка поверх фото справа вверху (например, «в избранное»). Должна быть выше ссылки (z-10). */
   action?: ReactNode;
-  /** «Сейчас» для бейджа «Новинка» и даты обновления; нужен тестам и витрине. */
   now?: Date;
-  /** Первые карточки над сгибом грузим сразу. */
   priority?: boolean;
-  /** Уровень заголовка названия: h2, если над сеткой только h1 (каталог, избранное), иначе h3. */
   headingLevel?: 2 | 3;
   className?: string;
 }
 
-/**
- * Карточка товара: фото, магазин, название, цена, размеры в наличии и свежесть данных.
- * Ссылка растянута на всю карточку (::after), поэтому в доступном дереве это одна ссылка с названием.
- * Устаревшие данные (старше 14 дней) подсвечены акцентом.
- */
 export function ProductCard({
   product,
   href,
@@ -51,7 +42,6 @@ export function ProductCard({
   const isNew = isNewProduct(product, now);
   const stale = isStale(product, now);
   const sizes = getInStockSizes(product);
-  /** Не больше двух бейджей: важнее всего скидка, затем «последний размер», затем «новинка». */
   const badges = [
     discount > 0 && <DiscountBadge key="discount" percent={discount} />,
     lastSize && <LastSizeBadge key="last" />,
@@ -62,23 +52,35 @@ export function ProductCard({
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative">
+      <div className="relative overflow-hidden">
         <ProductImage
           image={product.images[0]}
           fallbackAlt={product.title}
           priority={priority}
-          className="transition-colors group-hover:border-ink"
+          className="transition-all duration-300 group-hover:scale-[1.02]"
         />
         {badges.length > 0 && (
-          <div className="absolute top-2 left-2 flex max-w-3/5 flex-col items-start gap-1">
+          <div className="absolute top-2 left-2 z-[1] flex max-w-3/5 flex-col items-start gap-1">
             {badges}
           </div>
         )}
-        {action && <div className="absolute top-2 right-2">{action}</div>}
+        {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
       </div>
 
       <div className="mt-3 flex flex-col gap-1.5">
-        <p className="label-mono text-muted">{product.store.name}</p>
+        <div className="flex items-center gap-2">
+          {product.store.logo && (
+            <Image
+              src={product.store.logo}
+              alt=""
+              width={16}
+              height={16}
+              className="size-4 rounded-full object-cover"
+              aria-hidden
+            />
+          )}
+          <p className="label-mono text-muted">{product.store.name}</p>
+        </div>
         <Heading className="text-base leading-snug font-medium text-balance">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0 hover:underline">

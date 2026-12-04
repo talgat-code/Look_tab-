@@ -46,7 +46,7 @@ describe("buildProductJsonLd", () => {
   });
 
   it("проданный товар — OutOfStock", async () => {
-    const sold = (await productRepository.getBySlug("kurtka-stegannaya", {
+    const sold = (await productRepository.getBySlug("kurtka-steganaya-muzhskaya", {
       includeUnavailable: true,
     }))!;
     expect(buildProductJsonLd(sold, options).offers.availability).toBe(

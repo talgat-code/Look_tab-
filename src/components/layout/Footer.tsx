@@ -24,7 +24,7 @@ export function Footer({ items, year }: FooterProps) {
       <Container className="py-section-sm">
         <div className="grid-page gap-y-10">
           <div className="col-span-4 md:col-span-8 lg:col-span-5">
-            <Wordmark className="h-auto font-display text-display-md" />
+            <Wordmark />
             <p className="mt-4 max-w-[36ch] text-base text-muted">{ru.footer.about}</p>
             <p className="mt-3 max-w-[36ch] text-sm text-muted">{ru.footer.stage}</p>
           </div>
