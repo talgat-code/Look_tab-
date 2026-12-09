@@ -42,8 +42,7 @@ export const stores: Store[] = [
     instagram: "goldandblack_almaty",
     logo: "/images/stores/goldandblack.jpg",
     workingHours: "Ежедневно, 10:00–22:00",
-    description:
-      "Магазин мужской одежды. Подбираем размер по росту и весу. Доставка по РК и СНГ.",
+    description: "Магазин мужской одежды. Подбираем размер по росту и весу. Доставка по РК и СНГ.",
     coordinates: { lat: 43.2336, lng: 76.9566 },
   },
 ];

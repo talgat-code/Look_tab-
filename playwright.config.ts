@@ -7,16 +7,18 @@ const PORT = 3100;
  * то, что увидит пользователь. Заявки принимаются в режиме LEADS_DRY_RUN: файл и Telegram
  * не трогаются.
  *
- * Браузер: на Windows берём установленный Edge (скачивать ничего не нужно). Иначе — Chromium
- * Playwright: один раз выполните `npx playwright install chromium`. Переопределить: PW_CHANNEL.
+ * Браузер: Chromium Playwright, один раз `npx playwright install chromium-headless-shell`.
+ * Системный Edge (PW_CHANNEL=msedge) после аварийной перезагрузки Windows зависал на старте.
  */
-const channel = process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : undefined);
+const channel = process.env.PW_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: "./e2e",
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // Локально не больше двух браузеров: на 16 ГБ ОЗУ вместе со сборкой Next больше не потянуть.
+  workers: process.env.CI ? undefined : 2,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

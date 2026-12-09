@@ -22,13 +22,13 @@ export function Header({ items, cityName, favorites, sticky = true, className }:
   return (
     <header
       className={cn(
-        "z-40 border-b border-line bg-paper/95 backdrop-blur-sm",
+        "backdrop-blur-sm z-40 border-b border-line bg-paper/95",
         sticky && "sticky top-0",
         className,
       )}
     >
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Wordmark />
+        <Wordmark priority />
 
         {links.length > 0 && (
           <nav aria-label={ru.common.mainNav} className="hidden md:block">

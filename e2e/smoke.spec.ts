@@ -111,7 +111,7 @@ test.describe("«Уточнить наличие»", () => {
     const url = new URL(href);
     expect(url.origin + url.pathname).toBe("https://wa.me/77064284599");
     const text = url.searchParams.get("text")!;
-    expect(text).toContain("Увидел(а) на LookTap");
+    expect(text).toContain("Увидел(а) на LookTab");
     expect(text).toContain(HOODIE);
     expect(text).toContain("размер L");
     expect(text).toContain("16 900 ₸");

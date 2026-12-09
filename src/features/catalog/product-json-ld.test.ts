@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { productRepository } from "@/server/repositories";
 import { buildBreadcrumbJsonLd, buildProductJsonLd } from "./product-json-ld";
 
-const options = { url: "https://looktap.example/product/x", origin: "https://looktap.example" };
+const options = { url: "https://looktab.example/product/x", origin: "https://looktab.example" };
 
 describe("buildProductJsonLd", () => {
   it("описывает товар: имя, цена в KZT, наличие InStock, продавец", async () => {
@@ -42,7 +42,7 @@ describe("buildProductJsonLd", () => {
       },
       options,
     );
-    expect(ld.image).toEqual(["https://looktap.example/images/products/a/1.jpg"]);
+    expect(ld.image).toEqual(["https://looktab.example/images/products/a/1.jpg"]);
   });
 
   it("проданный товар — OutOfStock", async () => {

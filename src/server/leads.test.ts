@@ -10,7 +10,7 @@ afterEach(async () => {
 });
 
 async function tempFile() {
-  const dir = await mkdtemp(path.join(tmpdir(), "looktap-leads-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "looktab-leads-"));
   dirs.push(dir);
   return path.join(dir, "nested", "leads.jsonl");
 }

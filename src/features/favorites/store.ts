@@ -1,6 +1,6 @@
 import { parseFavorites, toggleFavorite } from "./favorites";
 
-export const FAVORITES_KEY = "looktap:favorites";
+export const FAVORITES_KEY = "looktab:favorites";
 
 export type FavoritesSnapshot = readonly string[];
 

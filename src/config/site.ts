@@ -4,7 +4,7 @@ import type { City } from "@/types";
 const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export const siteConfig = {
-  name: "LookTap",
+  name: "LookTab",
   url,
   /** BCP 47 для lang и Intl. */
   language: "ru",
@@ -13,6 +13,8 @@ export const siteConfig = {
   currency: "KZT",
   /** Совпадает с --color-paper. */
   themeColor: "#f3efe8",
+  /** Зелёный с логотипа (public/brand). */
+  brandColor: "#165636",
   defaultCity: "almaty",
 } as const;
 
@@ -35,8 +37,8 @@ export const indexCatalogPages = !isDemoData;
  * Адрес `.example` и номер из нулей намеренно не настоящие.
  */
 export const contacts = {
-  email: "hello@looktap.example",
-  instagram: "looktap.almaty",
+  email: "hello@looktab.example",
+  instagram: "looktab.almaty",
   /** Только цифры, для wa.me. */
   whatsapp: "77000000000",
   /** Как показываем номер на странице. */

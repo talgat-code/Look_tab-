@@ -65,25 +65,25 @@ export function ProductImage({
     <div
       role="img"
       aria-label={image?.alt ?? fallbackAlt}
-      className={cn(
-        "relative flex aspect-[4/5] items-end overflow-hidden",
-        className,
-      )}
+      className={cn("relative flex aspect-[4/5] items-end overflow-hidden", className)}
       style={{
         background: `linear-gradient(160deg, ${palette.from} 0%, ${palette.to} 100%)`,
       }}
     >
-      <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
-        backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 8px, currentColor 8px, currentColor 9px)`,
-      }} />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 8px, currentColor 8px, currentColor 9px)`,
+        }}
+      />
       {compact ? (
-        <Shirt className="m-auto size-5 text-white/50" strokeWidth={1.25} aria-hidden />
+        <Shirt className="text-white/50 m-auto size-5" strokeWidth={1.25} aria-hidden />
       ) : (
         <div className="relative z-[1] flex w-full items-end justify-between p-3">
-          <span className="label-mono text-white/70">
+          <span className="text-white/70 label-mono">
             {image?.caption ?? ru.product.photoPending}
           </span>
-          <Shirt className="size-5 shrink-0 text-white/50" strokeWidth={1.25} aria-hidden />
+          <Shirt className="text-white/50 size-5 shrink-0" strokeWidth={1.25} aria-hidden />
         </div>
       )}
     </div>

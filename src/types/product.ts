@@ -31,7 +31,7 @@ export interface Product {
   currency: "KZT";
   images: ProductImage[];
   variants: ProductVariant[];
-  /** Когда товар появился в LookTap (ISO 8601). Нужен для «Новинок». */
+  /** Когда товар появился в LookTab (ISO 8601). Нужен для «Новинок». */
   createdAt: string;
   /** Когда магазин последний раз подтвердил наличие (ISO 8601). */
   updatedAt: string;

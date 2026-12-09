@@ -138,7 +138,7 @@ src/
     (store)/       страница магазина (этап 3), позже кабинет (этап 7)
     design/        дизайн-кит, только dev
     api/           route handlers (сейчас /api/health)
-    layout.tsx, globals.css, not-found.tsx, error.tsx, sitemap.ts, robots.ts, icon.svg, opengraph-image.tsx
+    layout.tsx, globals.css, not-found.tsx, error.tsx, sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, icon.png, apple-icon.png, favicon.ico (npm run icons)
   components/
     ui/            Button, Input, Select, Chip, Badge, Tabs, Dialog, Skeleton, EmptyState
     layout/        Header, Footer, Container, Section, MobileNav, NavLink, Wordmark

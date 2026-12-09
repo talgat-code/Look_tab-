@@ -12,12 +12,12 @@ import { pages } from "./pages";
 
 export const ru = {
   site: {
-    name: "LookTap",
-    titleDefault: "LookTap — одежда из магазинов Алматы",
+    name: "LookTab",
+    titleDefault: "LookTab — одежда из магазинов Алматы",
     description:
       "Поиск одежды в магазинах Алматы: фильтры по стилю, размеру и бюджету, актуальные остатки, адрес и связь с продавцом.",
     tagline: "Одежда из магазинов Алматы",
-    ogAlt: "LookTap — поиск одежды в магазинах Алматы",
+    ogAlt: "LookTab — поиск одежды в магазинах Алматы",
   },
 
   common: {
@@ -30,7 +30,7 @@ export const ru = {
     mainNav: "Основная навигация",
     mobileNav: "Мобильная навигация",
     footerNav: "Навигация в подвале",
-    home: "LookTap — на главную",
+    home: "LookTab — на главную",
     backToHome: "На главную",
     tryAgain: "Попробовать снова",
     from: "от",
@@ -55,7 +55,7 @@ export const ru = {
 
   footer: {
     about:
-      "LookTap помогает найти вещь нужного стиля, размера и цены в местных магазинах. Покупка происходит напрямую у продавца.",
+      "LookTab помогает найти вещь нужного стиля, размера и цены в местных магазинах. Покупка происходит напрямую у продавца.",
     stage: "Запускаемся в Алматы с первым магазином-партнёром.",
     sections: "Разделы",
     contactsTitle: "Контакты",
@@ -63,7 +63,7 @@ export const ru = {
     contactInstagram: "Instagram",
     contactWhatsapp: "WhatsApp",
     city: "Алматы, Казахстан",
-    rights: (year: number) => `© ${year} LookTap`,
+    rights: (year: number) => `© ${year} LookTab`,
     demo: "Демо-данные: магазины, цены и наличие в каталоге показаны для примера.",
   },
 
@@ -99,7 +99,7 @@ export const ru = {
         details.color ?? null,
         details.price ?? null,
       ].filter(Boolean);
-      return `Здравствуйте! Увидел(а) на LookTap: ${parts.join(", ")}. Есть ли в наличии?`;
+      return `Здравствуйте! Увидел(а) на LookTab: ${parts.join(", ")}. Есть ли в наличии?`;
     },
   },
 
@@ -157,7 +157,7 @@ export const ru = {
 
   design: {
     pageTitle: "Дизайн-кит",
-    lead: "Витрина визуального языка LookTap. Страница существует только в режиме разработки: в production она отдаёт 404.",
+    lead: "Витрина визуального языка LookTab. Страница существует только в режиме разработки: в production она отдаёт 404.",
     sections: {
       palette: "Палитра",
       typography: "Типографика",
@@ -286,7 +286,7 @@ export const ru = {
       errorText: "Проверьте интернет и попробуйте ещё раз.",
     },
     accordion: {
-      q1: "Можно ли купить на LookTap?",
+      q1: "Можно ли купить на LookTab?",
       a1: "Пока нет: мы помогаем найти вещь и дойти до продавца.",
       q2: "Нужно ли бронировать?",
       a2: "Обязательной брони нет.",
