@@ -29,7 +29,7 @@ export function ActiveFilters({ filters, resetHref }: ActiveFiltersProps) {
           key={filter.key}
           href={filter.removeHref}
           aria-label={t.remove(filter.label)}
-          className="inline-flex h-11 items-center gap-2 rounded-sm border border-ink bg-paper px-3 text-sm transition-colors hover:bg-ink hover:text-paper"
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-brand bg-brand-soft px-4 text-sm font-medium text-brand transition-colors hover:bg-brand hover:text-on-brand"
         >
           {filter.label}
           <X className="size-4" aria-hidden />
@@ -37,7 +37,7 @@ export function ActiveFilters({ filters, resetHref }: ActiveFiltersProps) {
       ))}
       <Link
         href={resetHref}
-        className="inline-flex h-11 items-center px-2 text-sm font-medium underline underline-offset-4 transition-colors hover:text-accent"
+        className="inline-flex h-11 items-center px-2 text-sm font-medium underline underline-offset-4 transition-colors hover:text-brand"
       >
         {t.resetAll}
       </Link>

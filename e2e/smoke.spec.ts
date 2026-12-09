@@ -19,16 +19,15 @@ test.describe("главный сценарий покупателя", () => {
   }) => {
     test.skip(isMobile, "боковые фильтры есть только на десктопе, мобильный сценарий отдельно");
 
-    // 1. Поиск на главной.
+    // 1. Поиск одной строкой на главной: размер и бюджет каталог разберёт сам.
     await page.goto("/");
-    const search = page.getByRole("search", { name: "Поиск одежды" });
-    await search.getByLabel("Что ищешь").fill("худи");
-    await search.getByLabel("Размер").selectOption("L");
-    await search.getByLabel("Бюджет, до ₸").fill("18000");
-    await search.getByRole("button", { name: "Найти" }).click();
+    const search = page.getByRole("search", { name: "Поиск одежды и магазинов" });
+    await search.getByRole("searchbox").fill("худи, размер L, до 18000");
+    await search.getByRole("searchbox").press("Enter");
 
     // 2. Каталог: фильтры из формы лежат в адресе.
-    await expect(page).toHaveURL(/\/catalog\?/);
+    // Каталог разбирает строку и перенаправляет на адрес с фильтрами.
+    await expect(page).toHaveURL(/\/catalog\?.*priceMax=18000/);
     const params = new URL(page.url()).searchParams;
     expect(params.get("q")).toBe("худи");
     expect(params.get("size")).toBe("L");
@@ -68,11 +67,33 @@ test.describe("главный сценарий покупателя", () => {
     await expect(page.getByRole("heading", { name: "Пока ничего не сохранено" })).toBeVisible();
   });
 
-  test("примеры запросов на главной ведут в каталог с найденными вещами", async ({ page }) => {
+  test("быстрый чип «Скидки» на главной ведёт в каталог со скидками", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "классика для учёбы" }).click();
-    await expect(page).toHaveURL(/style=classic%2Cfor-study/);
+    await page
+      .getByRole("navigation", { name: "Быстрый выбор" })
+      .getByRole("link", { name: "Скидки" })
+      .click();
+    await expect(page).toHaveURL(/sale=1/);
     await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
+  });
+
+  test("магазины: список → страница магазина с вещами и ссылкой в 2ГИС", async ({ page }) => {
+    await page.goto("/stores");
+    await expect(page.getByRole("heading", { level: 1, name: "Магазины" })).toBeVisible();
+    await page.getByRole("link", { name: "Step Bright" }).click();
+    await expect(page).toHaveURL(/\/stores\/step-bright$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Step Bright" })).toBeVisible();
+    await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Открыть в 2ГИС/ })).toHaveAttribute(
+      "href",
+      /^https:\/\/2gis\.kz\/almaty\/search\//,
+    );
+  });
+
+  test("с карточки товара можно перейти на страницу магазина", async ({ page }) => {
+    await page.goto(`/product/${HOODIE_SLUG}`);
+    await page.getByRole("link", { name: "Step Bright" }).click();
+    await expect(page).toHaveURL(/\/stores\/step-bright$/);
   });
 
   test("строка поиска с бюджетом и размером превращается в фильтры", async ({ page }) => {
@@ -96,7 +117,7 @@ test.describe("главный сценарий покупателя", () => {
   });
 });
 
-test.describe("«Уточнить наличие»", () => {
+test.describe("«Написать в WhatsApp»", () => {
   test("ссылка ведёт в WhatsApp магазина с готовым сообщением и выбранным размером", async ({
     page,
   }) => {
@@ -106,7 +127,7 @@ test.describe("«Уточнить наличие»", () => {
       .locator("label", { hasText: /^L$/ })
       .click();
 
-    const link = page.getByRole("link", { name: /Уточнить наличие/ });
+    const link = page.getByRole("link", { name: /Написать в WhatsApp/ });
     const href = (await link.getAttribute("href"))!;
     const url = new URL(href);
     expect(url.origin + url.pathname).toBe("https://wa.me/77064284599");
@@ -116,6 +137,7 @@ test.describe("«Уточнить наличие»", () => {
     expect(text).toContain("размер L");
     expect(text).toContain("16 900 ₸");
     expect(text).toContain("Есть ли в наличии?");
+    expect(text).toContain(`/product/${HOODIE_SLUG}`);
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", /noopener/);
     await expect(link).toHaveAttribute("rel", /noreferrer/);
@@ -123,7 +145,9 @@ test.describe("«Уточнить наличие»", () => {
 
   test("без выбранного размера сообщение без размера", async ({ page }) => {
     await page.goto(`/product/${HOODIE_SLUG}`);
-    const href = (await page.getByRole("link", { name: /Уточнить наличие/ }).getAttribute("href"))!;
+    const href = (await page
+      .getByRole("link", { name: /Написать в WhatsApp/ })
+      .getAttribute("href"))!;
     expect(new URL(href).searchParams.get("text")).not.toContain("размер");
   });
 });
@@ -146,7 +170,7 @@ test.describe("страница товара: особые случаи", () => 
     ).toBeVisible();
     await expect(page.getByText("Нет в наличии").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Похожие вещи" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Уточнить наличие/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Написать в WhatsApp/ })).toHaveCount(0);
   });
 
   test("данные старше двух недель: заметное предупреждение", async ({ page }) => {
@@ -252,12 +276,40 @@ test.describe("мобильная версия", () => {
     await expect(page.getByRole("link", { name: /Убрать фильтр: Размер L/ })).toBeVisible();
   });
 
-  test("мобильное меню открывается и ведёт в каталог", async ({ page, isMobile }) => {
+  test("нижнее меню ведёт по разделам и отмечает текущий", async ({ page, isMobile }) => {
     test.skip(!isMobile, "только мобильный профиль");
     await page.goto("/");
-    await page.getByRole("button", { name: "Открыть меню" }).click();
-    await page.getByRole("dialog").getByRole("link", { name: "Каталог" }).click();
+    const nav = page.getByRole("navigation", { name: "Мобильная навигация" });
+    await expect(nav.getByRole("link", { name: "Главная" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await nav.getByRole("link", { name: "Каталог" }).click();
     await expect(page).toHaveURL(/\/catalog$/);
+    await nav.getByRole("link", { name: "Магазины" }).click();
+    await expect(page).toHaveURL(/\/stores$/);
+  });
+
+  test("страница товара: своя панель «назад / поделиться», избранное считается в нижнем меню", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "только мобильный профиль");
+    await page.goto("/");
+    await page.goto(`/product/${HOODIE_SLUG}`);
+    await expect(page.getByRole("button", { name: "Поделиться" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Мобильная навигация" })).toHaveCount(0);
+    await page
+      .getByRole("button", { name: `Добавить в избранное: ${HOODIE}` })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Назад" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Мобильная навигация" })
+        .getByRole("link", { name: "Избранное, товаров: 1" }),
+    ).toBeVisible();
   });
 });
 
@@ -267,6 +319,9 @@ test.describe("вёрстка без горизонтальной прокрут
     "/catalog",
     `/product/${HOODIE_SLUG}`,
     "/favorites",
+    "/stores",
+    "/stores/step-bright",
+    "/profile",
     "/about",
     "/privacy",
   ]) {

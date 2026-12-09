@@ -268,10 +268,7 @@ export function LeadForm({ className }: { className?: string }) {
           label={
             <>
               {t.consent.before}
-              <Link
-                href={routes.privacy}
-                className="underline underline-offset-2 hover:text-accent"
-              >
+              <Link href={routes.privacy} className="underline underline-offset-2 hover:text-brand">
                 {t.consent.link}
               </Link>
               {t.consent.after}

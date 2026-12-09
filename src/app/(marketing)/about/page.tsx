@@ -17,7 +17,7 @@ export default function AboutPage() {
     <Container className="py-section">
       <div className="grid-page gap-y-12">
         <header className="col-span-4 md:col-span-8 lg:col-span-9">
-          <p className="mb-4 label-mono text-muted">{t.eyebrow}</p>
+          <p className="mb-4 eyebrow text-muted">{t.eyebrow}</p>
           <h1 className="font-display text-display-lg text-balance">{t.title}</h1>
         </header>
 
@@ -29,9 +29,9 @@ export default function AboutPage() {
 
         <section
           aria-labelledby="stage-title"
-          className="col-span-4 border-t border-ink pt-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
+          className="col-span-4 border-t border-line pt-4 md:col-span-6 lg:col-span-5 lg:col-start-8"
         >
-          <h2 id="stage-title" className="mb-4 label-mono text-muted">
+          <h2 id="stage-title" className="mb-4 eyebrow text-muted">
             {t.stageTitle}
           </h2>
           <div className="flex flex-col gap-4 text-base">
@@ -45,16 +45,16 @@ export default function AboutPage() {
           aria-labelledby="principles-title"
           className="col-span-4 md:col-span-8 lg:col-span-7 lg:col-start-1"
         >
-          <h2 id="principles-title" className="mb-4 label-mono text-muted">
+          <h2 id="principles-title" className="mb-4 eyebrow text-muted">
             {t.principlesTitle}
           </h2>
-          <ol className="border-t border-ink">
+          <ol className="border-t border-line">
             {t.principles.map((principle, index) => (
               <li
                 key={principle}
                 className="grid grid-cols-[auto_1fr] gap-5 border-b border-line py-5 text-lg"
               >
-                <span aria-hidden className="figures text-muted">
+                <span aria-hidden className="text-muted figures">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span>{principle}</span>

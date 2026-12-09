@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <Container className="py-section">
       <div className="grid-page gap-y-10">
         <header className="col-span-4 md:col-span-8 lg:col-span-9">
-          <p className="mb-4 label-mono text-muted">{t.eyebrow}</p>
+          <p className="mb-4 eyebrow text-muted">{t.eyebrow}</p>
           <h1 className="font-display text-display-lg text-balance">{t.title}</h1>
           <p className="mt-4 text-sm text-muted">{t.updated}</p>
         </header>
@@ -31,8 +31,10 @@ export default function PrivacyPage() {
 
           <div className="flex flex-col gap-10">
             {t.sections.map((section) => (
-              <section key={section.title} className="border-t border-ink pt-4">
-                <h2 className="mb-3 font-display text-xl tracking-[-0.03em]">{section.title}</h2>
+              <section key={section.title} className="border-t border-line pt-4">
+                <h2 className="mb-3 font-display text-xl font-bold tracking-tight">
+                  {section.title}
+                </h2>
                 <div className="flex max-w-[62ch] flex-col gap-3 text-base">
                   {section.paragraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
@@ -41,12 +43,14 @@ export default function PrivacyPage() {
               </section>
             ))}
 
-            <section className="border-t border-ink pt-4">
-              <h2 className="mb-3 font-display text-xl tracking-[-0.03em]">{t.contactsTitle}</h2>
+            <section className="border-t border-line pt-4">
+              <h2 className="mb-3 font-display text-xl font-bold tracking-tight">
+                {t.contactsTitle}
+              </h2>
               <p>
                 <a
                   href={`mailto:${contacts.email}`}
-                  className="underline underline-offset-4 hover:text-accent"
+                  className="underline underline-offset-4 hover:text-brand"
                 >
                   {contacts.email}
                 </a>

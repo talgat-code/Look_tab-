@@ -7,14 +7,14 @@ export type NoticeTone = "info" | "warning" | "success" | "error";
 const tones: Record<NoticeTone, { box: string; icon: ReactNode }> = {
   info: { box: "border-line-strong", icon: <Info className="size-5" aria-hidden /> },
   warning: {
-    box: "border-accent",
-    icon: <TriangleAlert className="size-5 text-accent" aria-hidden />,
+    box: "border-danger",
+    icon: <TriangleAlert className="size-5 text-danger" aria-hidden />,
   },
   success: {
     box: "border-success",
-    icon: <CircleCheck className="size-5 text-success" aria-hidden />,
+    icon: <CircleCheck className="text-success size-5" aria-hidden />,
   },
-  error: { box: "border-accent", icon: <CircleAlert className="size-5 text-accent" aria-hidden /> },
+  error: { box: "border-danger", icon: <CircleAlert className="size-5 text-danger" aria-hidden /> },
 };
 
 export interface NoticeProps extends Omit<ComponentProps<"div">, "title"> {
@@ -30,7 +30,7 @@ export interface NoticeProps extends Omit<ComponentProps<"div">, "title"> {
 export function Notice({ tone = "info", title, className, children, ...props }: NoticeProps) {
   return (
     <div
-      className={cn("flex gap-3 rounded-sm border bg-paper p-4", tones[tone].box, className)}
+      className={cn("flex gap-3 rounded-lg border bg-surface p-4", tones[tone].box, className)}
       {...props}
     >
       <span className="mt-0.5 shrink-0">{tones[tone].icon}</span>

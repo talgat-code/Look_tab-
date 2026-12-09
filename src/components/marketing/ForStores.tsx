@@ -6,14 +6,12 @@ const t = ru.landing.stores;
 
 function Block({ title, items }: { title: string; items: readonly string[] }) {
   return (
-    <div className="border-t border-ink pt-4">
-      <h3 className="mb-4 label-mono text-muted">{title}</h3>
+    <div className="border-t border-line pt-4">
+      <h3 className="mb-4 eyebrow text-muted">{title}</h3>
       <ul className="flex flex-col gap-3">
         {items.map((item) => (
           <li key={item} className="grid grid-cols-[auto_1fr] gap-3 text-base">
-            <span aria-hidden className="text-muted">
-              —
-            </span>
+            <span aria-hidden className="mt-2.5 size-1.5 rounded-full bg-brand" />
             <span>{item}</span>
           </li>
         ))}
@@ -28,12 +26,12 @@ export function ForStores({ form }: { form: ReactNode }) {
     <section
       id="for-stores"
       aria-labelledby="for-stores-title"
-      className="scroll-mt-16 border-t border-line bg-paper-deep"
+      className="mt-section-sm scroll-mt-16 bg-paper-deep"
     >
       <Container className="py-section">
         <div className="grid-page gap-y-12">
           <div className="col-span-4 md:col-span-8 lg:col-span-6">
-            <p className="mb-4 label-mono text-muted">{t.eyebrow}</p>
+            <p className="mb-4 eyebrow text-muted">{t.eyebrow}</p>
             <h2 id="for-stores-title" className="font-display text-display-md text-balance">
               {t.title}
             </h2>
@@ -42,16 +40,16 @@ export function ForStores({ form }: { form: ReactNode }) {
             <div className="mt-10 flex flex-col gap-8">
               <Block title={t.gets.title} items={t.gets.items} />
               <Block title={t.needs.title} items={t.needs.items} />
-              <div className="border-t border-ink pt-4">
-                <h3 className="mb-4 label-mono text-muted">{t.help.title}</h3>
+              <div className="border-t border-line pt-4">
+                <h3 className="mb-4 eyebrow text-muted">{t.help.title}</h3>
                 <p className="max-w-[52ch] text-base">{t.help.text}</p>
               </div>
             </div>
           </div>
 
           <div className="col-span-4 md:col-span-8 lg:col-span-5 lg:col-start-8">
-            <div className="border border-ink bg-paper p-5 md:p-8 lg:sticky lg:top-24">
-              <h3 className="font-display text-2xl tracking-[-0.03em]">{t.formTitle}</h3>
+            <div className="rounded-xl bg-surface p-5 shadow-card md:p-8 lg:sticky lg:top-24">
+              <h3 className="font-display text-2xl font-bold tracking-tight">{t.formTitle}</h3>
               <p className="mt-2 mb-6 text-sm text-muted">{t.formLead}</p>
               {form}
             </div>

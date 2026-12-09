@@ -142,7 +142,7 @@ export function FilterPanel({
         </Select>
 
         <fieldset>
-          <legend className="mb-2 label-mono text-muted">{t.styleGroup}</legend>
+          <legend className="mb-2 eyebrow text-muted">{t.styleGroup}</legend>
           <div className="flex flex-wrap gap-2">
             {styleOptions.map((style) => (
               <Chip
@@ -157,7 +157,7 @@ export function FilterPanel({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 label-mono text-muted">{t.sizeGroup}</legend>
+          <legend className="mb-2 eyebrow text-muted">{t.sizeGroup}</legend>
           <div className="flex flex-wrap gap-2">
             {sizeOptions.map((size) => (
               <Chip
@@ -173,7 +173,7 @@ export function FilterPanel({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 label-mono text-muted">{t.priceGroup}</legend>
+          <legend className="mb-2 eyebrow text-muted">{t.priceGroup}</legend>
           <div className="grid grid-cols-2 gap-3">
             <PriceField
               id={`${idPrefix}-price-min`}

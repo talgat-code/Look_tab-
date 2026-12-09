@@ -1,45 +1,68 @@
-import { MapPin } from "lucide-react";
+"use client";
+
+import { UserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import type { NavItem } from "@/config/navigation";
+import { ownBottomBarPrefixes, type NavItem } from "@/config/navigation";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
+import type { City } from "@/types";
+import { CityPicker } from "./CityPicker";
 import { Container } from "./Container";
-import { MobileNav } from "./MobileNav";
 import { NavLink } from "./NavLink";
 import { Wordmark } from "./Wordmark";
 
 interface HeaderProps {
   items: readonly NavItem[];
-  cityName: string;
+  cities: readonly City[];
+  currentCity: City;
+  /** Ссылка на избранное со счётчиком (клиентский остров из features). */
   favorites?: ReactNode;
   sticky?: boolean;
   className?: string;
 }
 
-export function Header({ items, cityName, favorites, sticky = true, className }: HeaderProps) {
-  const links = items.map((item) => ({ href: item.href, label: ru.nav[item.key] }));
+/** Разделы в строке шапки десктопа: «Главная» — это логотип, избранное и профиль — иконки справа. */
+const INLINE_KEYS = new Set(["catalog", "stores"]);
+
+export function Header({
+  items,
+  cities,
+  currentCity,
+  favorites,
+  sticky = true,
+  className,
+}: HeaderProps) {
+  const pathname = usePathname();
+  // На странице товара телефон показывает свою панель «← Товар», как в макете.
+  const ownMobileBar = ownBottomBarPrefixes.some((prefix) => pathname.startsWith(prefix));
+  const inline = items.filter((item) => INLINE_KEYS.has(item.key));
+  const profile = items.find((item) => item.key === "profile");
 
   return (
     <header
       className={cn(
-        "backdrop-blur-sm z-40 border-b border-line bg-paper/95",
+        "z-40 border-b border-line bg-paper",
         sticky && "sticky top-0",
+        ownMobileBar && "max-md:hidden",
         className,
       )}
     >
       <Container className="flex h-16 items-center justify-between gap-4">
         <Wordmark priority />
 
-        {links.length > 0 && (
+        {inline.length > 0 && (
           <nav aria-label={ru.common.mainNav} className="hidden md:block">
-            <ul className="flex items-center gap-8">
-              {links.map((link) => (
-                <li key={link.href}>
+            <ul className="flex items-center gap-1">
+              {inline.map((item) => (
+                <li key={item.key}>
                   <NavLink
-                    href={link.href}
-                    className="inline-flex h-11 items-center text-sm font-medium transition-colors hover:text-accent"
+                    href={item.href}
+                    className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors hover:bg-paper-deep"
+                    activeClassName="bg-brand-soft text-brand"
                   >
-                    {link.label}
+                    {ru.nav[item.key]}
                   </NavLink>
                 </li>
               ))}
@@ -47,15 +70,17 @@ export function Header({ items, cityName, favorites, sticky = true, className }:
           </nav>
         )}
 
-        <div className="flex items-center gap-1 sm:gap-3">
-          <p className="hidden items-center gap-1.5 label-mono text-muted lg:flex">
-            <MapPin className="size-4" aria-hidden />
-            <span className="sr-only">{ru.common.city}: </span>
-            {cityName}
-          </p>
-          {favorites}
-          {links.length > 0 && (
-            <MobileNav items={links} cityName={cityName} className="md:hidden" />
+        <div className="flex items-center gap-1 md:gap-2">
+          <CityPicker cities={cities} current={currentCity} />
+          {favorites && <div className="hidden md:block">{favorites}</div>}
+          {profile && (
+            <Link
+              href={profile.href}
+              aria-label={ru.nav.profile}
+              className="hidden size-11 items-center justify-center rounded-full transition-colors hover:bg-paper-deep md:inline-flex"
+            >
+              <UserRound className="size-5" aria-hidden />
+            </Link>
           )}
         </div>
       </Container>

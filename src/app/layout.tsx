@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { fontVariables } from "@/config/fonts";
 import { navItems } from "@/config/navigation";
-import { getCity, siteConfig } from "@/config/site";
+import { cities, getCity, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
+import { FavoritesBadge } from "@/features/favorites/FavoritesBadge";
 import { FavoritesLink } from "@/features/favorites/FavoritesLink";
 import "./globals.css";
 
@@ -38,22 +40,28 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const cityName = getCity(siteConfig.defaultCity)?.name ?? "";
+  const currentCity = getCity(siteConfig.defaultCity) ?? cities[0]!;
 
   return (
     <html lang={siteConfig.language} className={fontVariables}>
-      <body className="flex min-h-dvh flex-col">
+      <body className="flex min-h-dvh flex-col pb-bottom-nav md:pb-0">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
         >
           {ru.common.skipToContent}
         </a>
-        <Header items={navItems} cityName={cityName} favorites={<FavoritesLink />} />
+        <Header
+          items={navItems}
+          cities={cities}
+          currentCity={currentCity}
+          favorites={<FavoritesLink />}
+        />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer items={navItems} year={new Date().getFullYear()} />
+        <Footer year={new Date().getFullYear()} />
+        <BottomNav items={navItems} favoritesBadge={<FavoritesBadge />} />
       </body>
     </html>
   );

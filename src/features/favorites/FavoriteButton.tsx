@@ -34,8 +34,9 @@ export function FavoriteButton({
       aria-label={active ? ru.favorites.remove(title) : ru.favorites.add(title)}
       onClick={() => toggle(productId)}
       className={cn(
-        "relative z-10 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm border bg-paper px-3 text-sm font-medium transition-colors",
-        active ? "border-accent text-accent" : "border-line-strong text-ink hover:border-ink",
+        "relative z-10 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-surface text-sm font-semibold shadow-card transition-colors",
+        withLabel ? "border border-line px-4" : "px-0",
+        active ? "text-brand" : "text-ink hover:text-brand",
         className,
       )}
     >

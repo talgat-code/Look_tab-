@@ -392,6 +392,23 @@ describe("countByStyle", () => {
   });
 });
 
+describe("countByStore", () => {
+  const r = repo([
+    product("a"),
+    product("b"),
+    product("c", { status: "sold_out" }),
+    product("d", { storeId: "s2" }),
+  ]);
+
+  it("считает только доступные товары каждого магазина", async () => {
+    expect(await r.countByStore()).toEqual({ s1: 2, s2: 1 });
+  });
+
+  it("учитывает город", async () => {
+    expect(await r.countByStore({ city: "astana" })).toEqual({ s2: 1 });
+  });
+});
+
 describe("resolveImages", () => {
   it("подменяет фото товара функцией, но не меняет остальное", async () => {
     const withImages = createMockProductRepository({

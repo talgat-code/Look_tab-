@@ -52,6 +52,8 @@ export interface ProductRepository {
    * подборок, тем выше; при равенстве новее выше.
    */
   listSimilar(productId: string, limit?: number): Promise<ProductWithStore[]>;
+  /** Сколько доступных товаров у каждого магазина (по id); магазинов без товаров в ответе нет. */
+  countByStore(scope?: FacetsScope): Promise<Record<string, number>>;
   /** Сколько доступных товаров в каждой подборке (по slug); подборки без товаров дают 0. */
   countByStyle(scope?: FacetsScope): Promise<Record<string, number>>;
   getFacets(scope?: FacetsScope): Promise<CatalogFacets>;

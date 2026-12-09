@@ -18,9 +18,16 @@ export function buildInstagramLink(store: Pick<Store, "instagram">): string | nu
   return handle ? `https://instagram.com/${encodeURIComponent(handle)}` : null;
 }
 
+/** Поиск адреса в 2ГИС: точных координат у магазинов нет, поиск по адресу находит здание. */
+export function build2GisLink(store: Pick<Store, "address" | "city">): string {
+  return `https://2gis.kz/${encodeURIComponent(store.city)}/search/${encodeURIComponent(store.address)}`;
+}
+
 interface AvailabilityContext {
   size?: string;
   color?: string;
+  /** Полная ссылка на товар: магазин сразу видит, о какой вещи речь. */
+  url?: string;
 }
 
 /** Текст сообщения магазину. Неразрывные пробелы в цене заменены обычными, чтобы чат выглядел естественно. */
@@ -31,6 +38,7 @@ export function buildAvailabilityMessage(
   return ru.contact.availabilityMessage(product.title, {
     size: context.size,
     color: context.color,
+    url: context.url,
     price: formatPrice(product.price).replaceAll(" ", " "),
   });
 }
@@ -41,7 +49,7 @@ export interface AvailabilityLink {
 }
 
 /**
- * «Уточнить наличие»: чат WhatsApp с готовым сообщением, если у магазина есть WhatsApp,
+ * «Написать в WhatsApp»: чат с готовым сообщением, если у магазина есть WhatsApp,
  * иначе звонок. Выбранные размер и цвет подставляются в сообщение.
  */
 export function buildAvailabilityLink(

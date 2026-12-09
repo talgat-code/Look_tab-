@@ -23,31 +23,38 @@ describe("contrastRatio", () => {
 });
 
 describe("контраст WCAG AA", () => {
-  const paper = colorOf("paper");
-  const paperDeep = colorOf("paper-deep");
+  const backgrounds = ["paper", "paper-deep", "surface"] as const;
 
-  it.each(["ink", "muted", "accent", "success"] as const)(
-    "текст %s читается на paper (≥ 4.5)",
+  describe.each(backgrounds)("на фоне %s", (bg) => {
+    it.each(["ink", "muted", "brand", "danger"] as const)("текст %s ≥ 4.5", (token) => {
+      expect(contrastRatio(colorOf(token), colorOf(bg))).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+
+    it("границы полей и кнопок line-strong ≥ 3 (WCAG 1.4.11)", () => {
+      expect(contrastRatio(colorOf("line-strong"), colorOf(bg))).toBeGreaterThanOrEqual(AA_UI);
+    });
+
+    it("точка «наличие подтверждено» ok ≥ 3", () => {
+      expect(contrastRatio(colorOf("ok"), colorOf(bg))).toBeGreaterThanOrEqual(AA_UI);
+    });
+  });
+
+  it.each(["brand", "brand-deep", "night"] as const)(
+    "текст on-brand на заливке %s ≥ 4.5",
     (token) => {
-      expect(contrastRatio(colorOf(token), paper)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastRatio(colorOf("on-brand"), colorOf(token))).toBeGreaterThanOrEqual(AA_TEXT);
     },
   );
 
-  it.each(["ink", "muted", "accent"] as const)(
-    "текст %s читается на paper-deep (≥ 4.5)",
-    (token) => {
-      expect(contrastRatio(colorOf(token), paperDeep)).toBeGreaterThanOrEqual(AA_TEXT);
-    },
-  );
+  it("второстепенный текст night-muted на night ≥ 4.5", () => {
+    expect(contrastRatio(colorOf("night-muted"), colorOf("night"))).toBeGreaterThanOrEqual(AA_TEXT);
+  });
 
-  it.each(["accent", "success", "ink"] as const)(
-    "текст paper читается на заливке %s (≥ 4.5)",
-    (token) => {
-      expect(contrastRatio(paper, colorOf(token))).toBeGreaterThanOrEqual(AA_TEXT);
-    },
-  );
+  it("скидка: sale на sale-soft ≥ 4.5", () => {
+    expect(contrastRatio(colorOf("sale"), colorOf("sale-soft"))).toBeGreaterThanOrEqual(AA_TEXT);
+  });
 
-  it("границы полей и кнопок различимы (≥ 3, WCAG 1.4.11)", () => {
-    expect(contrastRatio(colorOf("line-strong"), paper)).toBeGreaterThanOrEqual(AA_UI);
+  it("выбранное: brand на brand-soft ≥ 4.5", () => {
+    expect(contrastRatio(colorOf("brand"), colorOf("brand-soft"))).toBeGreaterThanOrEqual(AA_TEXT);
   });
 });

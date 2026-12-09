@@ -12,7 +12,7 @@ export const siteConfig = {
   ogLocale: "ru_KZ",
   currency: "KZT",
   /** Совпадает с --color-paper. */
-  themeColor: "#f3efe8",
+  themeColor: "#f7f4ee",
   /** Зелёный с логотипа (public/brand). */
   brandColor: "#165636",
   defaultCity: "almaty",

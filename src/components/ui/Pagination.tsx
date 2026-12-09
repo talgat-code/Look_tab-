@@ -33,7 +33,7 @@ export function pageWindow(page: number, pageCount: number): (number | "gap")[] 
 }
 
 const cell =
-  "inline-flex h-11 min-w-11 items-center justify-center rounded-sm border px-3 text-sm transition-colors";
+  "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors";
 
 export function Pagination({ page, pageCount, getHref, labels, className }: PaginationProps) {
   if (pageCount <= 1) return null;
@@ -68,7 +68,7 @@ export function Pagination({ page, pageCount, getHref, labels, className }: Pagi
                   cell,
                   "figures",
                   item === page
-                    ? "border-ink bg-ink text-paper"
+                    ? "border-brand bg-brand text-on-brand"
                     : "border-line-strong hover:border-ink",
                 )}
               >

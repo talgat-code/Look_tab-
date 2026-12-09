@@ -35,7 +35,7 @@ export function ChipsDemo({ styles }: { styles: readonly string[] }) {
   return (
     <div className="grid-page gap-y-10">
       <div className="col-span-4 md:col-span-8 lg:col-span-7">
-        <p className="mb-3 label-mono text-muted">{t.chips.styles}</p>
+        <p className="mb-3 eyebrow text-muted">{t.chips.styles}</p>
         <div className="flex flex-wrap gap-2">
           {styles.map((style) => (
             <Chip
@@ -57,7 +57,7 @@ export function ChipsDemo({ styles }: { styles: readonly string[] }) {
       </div>
 
       <div className="col-span-4 md:col-span-8 lg:col-span-5">
-        <p className="mb-3 label-mono text-muted">{t.chips.sizePicker}</p>
+        <p className="mb-3 eyebrow text-muted">{t.chips.sizePicker}</p>
         <SizePicker sizes={demoSizes} value={size} onValueChange={setSize} />
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildAvailabilityLink,
+  build2GisLink,
   buildAvailabilityMessage,
   buildInstagramLink,
   buildPhoneLink,
@@ -53,6 +54,14 @@ describe("сообщение «Уточнить наличие»", () => {
     );
   });
 
+  it("ссылка на товар идёт отдельной строкой в конце", () => {
+    const message = buildAvailabilityMessage(product, {
+      size: "L",
+      url: "https://looktab.example/product/hudi",
+    });
+    expect(message.endsWith("Есть ли в наличии?\nhttps://looktab.example/product/hudi")).toBe(true);
+  });
+
   it("цена без неразрывных пробелов", () => {
     expect(buildAvailabilityMessage(product)).not.toContain(" ");
   });
@@ -75,6 +84,14 @@ describe("buildAvailabilityLink", () => {
   it("пробелы и символы в whatsapp не считаются номером", () => {
     expect(buildAvailabilityLink({ whatsapp: " - ", phone: "+77000000002" }, product).kind).toBe(
       "phone",
+    );
+  });
+});
+
+describe("build2GisLink", () => {
+  it("ищет адрес в городе магазина, адрес закодирован", () => {
+    expect(build2GisLink({ city: "almaty", address: "ул. Абая, 10" })).toBe(
+      "https://2gis.kz/almaty/search/%D1%83%D0%BB.%20%D0%90%D0%B1%D0%B0%D1%8F%2C%2010",
     );
   });
 });

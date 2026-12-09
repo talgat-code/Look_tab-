@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { isDemoData } from "@/config/site";
@@ -13,6 +12,7 @@ import {
   isStale,
 } from "@/lib/product";
 import type { ProductWithStore } from "@/types";
+import { FreshnessDot } from "./FreshnessDot";
 import { PriceTag } from "./PriceTag";
 import { DiscountBadge, LastSizeBadge, NewBadge } from "./ProductBadges";
 import { ProductImage } from "./ProductImage";
@@ -38,50 +38,36 @@ export function ProductCard({
 }: ProductCardProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const discount = getDiscountPercent(product);
-  const lastSize = hasLastSize(product);
-  const isNew = isNewProduct(product, now);
   const stale = isStale(product, now);
   const sizes = getInStockSizes(product);
   const badges = [
     discount > 0 && <DiscountBadge key="discount" percent={discount} />,
-    lastSize && <LastSizeBadge key="last" />,
-    isNew && <NewBadge key="new" />,
+    hasLastSize(product) && <LastSizeBadge key="last" />,
+    isNewProduct(product, now) && <NewBadge key="new" />,
   ]
     .filter(Boolean)
     .slice(0, 2);
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-lg">
         <ProductImage
           image={product.images[0]}
           fallbackAlt={product.title}
           priority={priority}
-          className="transition-all duration-300 group-hover:scale-[1.02]"
+          className="transition-transform duration-200 group-hover:scale-[1.02]"
         />
         {badges.length > 0 && (
-          <div className="absolute top-2 left-2 z-[1] flex max-w-3/5 flex-col items-start gap-1">
+          <div className="absolute top-2.5 left-2.5 flex max-w-3/5 flex-col items-start gap-1">
             {badges}
           </div>
         )}
         {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
       </div>
 
-      <div className="mt-3 flex flex-col gap-1.5">
-        <div className="flex items-center gap-2">
-          {product.store.logo && (
-            <Image
-              src={product.store.logo}
-              alt=""
-              width={16}
-              height={16}
-              className="size-4 rounded-full object-cover"
-              aria-hidden
-            />
-          )}
-          <p className="label-mono text-muted">{product.store.name}</p>
-        </div>
-        <Heading className="text-base leading-snug font-medium text-balance">
+      <div className="mt-2.5 flex flex-col gap-1">
+        <PriceTag price={product.price} oldPrice={product.oldPrice} />
+        <Heading className="line-clamp-2 text-sm leading-snug font-medium">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0 hover:underline">
               {product.title}
@@ -90,17 +76,26 @@ export function ProductCard({
             product.title
           )}
         </Heading>
-        <PriceTag price={product.price} oldPrice={product.oldPrice} />
+        <p
+          className={cn(
+            "flex flex-wrap items-center gap-x-1.5 text-xs",
+            stale ? "text-danger" : "text-muted",
+          )}
+        >
+          <span>{product.store.name}</span>
+          <FreshnessDot stale={stale} />
+          <span className="shrink-0">
+            <span className="sr-only">{ru.product.updated("")}</span>
+            {formatRelativeDate(product.updatedAt, now)}
+          </span>
+        </p>
         {sizes.length > 0 && (
-          <p className="figures text-xs text-muted">
+          <p className="text-xs text-muted figures">
             <span className="sr-only">{ru.product.availableSizes}: </span>
-            {sizes.join(" ")}
+            {sizes.join(" · ")}
           </p>
         )}
-        <p className={cn("text-xs", stale ? "font-medium text-accent" : "text-muted")}>
-          {ru.product.updated(formatRelativeDate(product.updatedAt, now))}
-        </p>
-        {isDemoData && <p className="label-mono text-muted">{ru.demo.label}</p>}
+        {isDemoData && <p className="text-xs text-muted">{ru.demo.label}</p>}
       </div>
     </article>
   );

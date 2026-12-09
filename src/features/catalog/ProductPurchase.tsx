@@ -1,27 +1,37 @@
 "use client";
 
 import { MessageCircle, Phone } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { SizeChart } from "@/components/catalog/SizeChart";
 import { SizePicker } from "@/components/catalog/SizePicker";
 import { ButtonLink } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { ru } from "@/content/ru";
-import { FavoriteButton } from "@/features/favorites/FavoriteButton";
 import { buildAvailabilityLink } from "@/features/stores/contact-links";
+import { cn } from "@/lib/cn";
+import { colorHex, isLightColor } from "@/lib/colors";
+import { formatPrice } from "@/lib/format-price";
 import { getAllSizes } from "@/lib/product";
 import type { ProductWithStore } from "@/types";
 
 const t = ru.productPage;
+const LETTER_SIZES = new Set(t.sizeChart.rows.map(([size]) => size as string));
+
+interface ProductPurchaseProps {
+  product: ProductWithStore;
+  /** Полная ссылка на товар: уходит в сообщение магазину. */
+  url: string;
+}
 
 /**
- * Покупательский блок карточки: цвет, размер и «Уточнить наличие».
+ * Покупательский блок: цвет, размер и «Написать в WhatsApp».
  *
  * - Размеры показываются все; недоступные в выбранном цвете видны, но неактивны.
  * - Цвета без единого размера в наличии неактивны.
- * - Выбранные размер и цвет подставляются в сообщение магазину.
- * - Ссылка внешняя: новая вкладка, rel="noopener noreferrer".
+ * - Выбранные размер, цвет и ссылка на товар подставляются в сообщение магазину.
+ * - На телефоне панель с ценой и кнопкой прилипает к низу экрана.
  */
-export function ProductPurchase({ product }: { product: ProductWithStore }) {
+export function ProductPurchase({ product, url }: ProductPurchaseProps) {
+  const colorGroup = useId();
   const colors = [...new Set(product.variants.map((variant) => variant.color))];
   const colorHasStock = (color: string) =>
     product.variants.some((variant) => variant.color === color && variant.inStock);
@@ -37,32 +47,63 @@ export function ProductPurchase({ product }: { product: ProductWithStore }) {
   }));
   // Если после смены цвета выбранного размера нет, выбор сбрасывается: в сообщение не попадёт чужой размер.
   const selectedSize = sizeOptions.find((option) => option.size === size && option.inStock)?.size;
+  const hasLetterSizes = sizeOptions.some((option) => LETTER_SIZES.has(option.size));
 
   const link = buildAvailabilityLink(product.store, product, {
     size: selectedSize,
     color: colors.length > 1 ? color : undefined,
+    url,
   });
   const isWhatsapp = link.kind === "whatsapp";
 
   return (
-    <div className="flex flex-col gap-6">
-      {colors.length > 1 && (
+    <div className="flex flex-col gap-5">
+      {colors.length > 0 && (
         <fieldset>
-          <legend className="mb-2 label-mono text-muted">
-            {t.colorGroup}: <span className="text-ink normal-case">{color}</span>
-          </legend>
+          <legend className="mb-2 text-base font-semibold">{t.colorLabel(color)}</legend>
           <div className="flex flex-wrap gap-2">
-            {colors.map((option) => (
-              <Chip
-                key={option}
-                selected={option === color}
-                disabled={!colorHasStock(option)}
-                title={colorHasStock(option) ? undefined : t.colorSoldOut}
-                onClick={() => setColor(option)}
-              >
-                {option}
-              </Chip>
-            ))}
+            {colors.map((option) => {
+              const id = `${colorGroup}-${option}`;
+              const hex = colorHex(option);
+              const inStock = colorHasStock(option);
+              return (
+                <div key={option} className="relative">
+                  <input
+                    id={id}
+                    type="radio"
+                    name={colorGroup}
+                    value={option}
+                    checked={option === color}
+                    disabled={!inStock}
+                    onChange={() => setColor(option)}
+                    className="peer sr-only"
+                  />
+                  <label
+                    htmlFor={id}
+                    title={option}
+                    className={cn(
+                      "flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-transparent transition-colors",
+                      "peer-checked:border-brand hover:border-line-strong",
+                      "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+                      "peer-disabled:cursor-not-allowed peer-disabled:opacity-40",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-8 rounded-full",
+                        isLightColor(hex) && "border border-line-strong",
+                      )}
+                      style={{ backgroundColor: hex }}
+                    />
+                    <span className="sr-only">
+                      {option}
+                      {!inStock && ` — ${t.colorSoldOut}`}
+                    </span>
+                  </label>
+                </div>
+              );
+            })}
           </div>
         </fieldset>
       )}
@@ -73,39 +114,43 @@ export function ProductPurchase({ product }: { product: ProductWithStore }) {
         onValueChange={setSize}
         name="size"
         legend={t.sizeGroup}
+        aside={hasLetterSizes ? <SizeChart highlight={selectedSize} /> : undefined}
       />
       <p className="-mt-3 text-sm text-muted" aria-live="polite">
         {selectedSize ? t.sizeChosen(selectedSize) : t.chooseSize}
       </p>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="flex-1 sm:max-w-sm">
-          <ButtonLink
-            href={link.href}
-            target={isWhatsapp ? "_blank" : undefined}
-            rel={isWhatsapp ? "noopener noreferrer" : undefined}
-            size="lg"
-            className="w-full"
-            iconStart={
-              isWhatsapp ? (
-                <MessageCircle className="size-5" aria-hidden />
-              ) : (
-                <Phone className="size-5" aria-hidden />
-              )
-            }
-          >
-            {t.askAvailability}
-            {isWhatsapp && <span className="sr-only"> ({ru.common.opensInNewTab})</span>}
-          </ButtonLink>
-          <p className="mt-2 text-xs text-muted">{isWhatsapp ? t.askViaWhatsapp : t.askViaPhone}</p>
+      <div
+        className={cn(
+          "flex items-center gap-4 bg-surface max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:rounded-t-xl max-md:px-gutter max-md:pt-3 max-md:pb-safe-3 max-md:shadow-bar",
+          "md:rounded-lg md:p-4 md:shadow-card",
+        )}
+      >
+        <div className="shrink-0">
+          <p className="text-xs text-muted">{t.totalPrice}</p>
+          <p className="text-xl font-bold figures">{formatPrice(product.price)}</p>
         </div>
-        <FavoriteButton
-          productId={product.id}
-          title={product.title}
-          withLabel
-          className="h-14 sm:h-14"
-        />
+        <ButtonLink
+          href={link.href}
+          target={isWhatsapp ? "_blank" : undefined}
+          rel={isWhatsapp ? "noopener noreferrer" : undefined}
+          size="lg"
+          className="min-w-0 flex-1 px-4"
+          iconStart={
+            isWhatsapp ? (
+              <MessageCircle className="size-5" aria-hidden />
+            ) : (
+              <Phone className="size-5" aria-hidden />
+            )
+          }
+        >
+          {isWhatsapp ? t.writeWhatsapp : t.callStore}
+          {isWhatsapp && <span className="sr-only"> ({ru.common.opensInNewTab})</span>}
+        </ButtonLink>
       </div>
+      <p className="text-xs text-muted max-md:hidden">
+        {isWhatsapp ? t.askViaWhatsapp : t.askViaPhone}
+      </p>
     </div>
   );
 }

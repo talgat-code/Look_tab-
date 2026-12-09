@@ -9,6 +9,7 @@ import { catalogPage, favorites, productPage } from "./catalog";
 import { landing } from "./landing";
 import { leads } from "./leads";
 import { pages } from "./pages";
+import { profilePage, storePage, storesPage } from "./stores";
 
 export const ru = {
   site: {
@@ -41,16 +42,34 @@ export const ru = {
   },
 
   nav: {
+    home: "Главная",
     catalog: "Каталог",
+    stores: "Магазины",
+    profile: "Профиль",
     forStores: "Магазинам",
     favorites: "Избранное",
     about: "О проекте",
     privacy: "Политика конфиденциальности",
   },
 
+  cityPicker: {
+    open: (city: string) => `Город: ${city}. Сменить город`,
+    title: "Город",
+    soon: "скоро",
+    current: "выбран",
+  },
+
+  search: {
+    label: "Поиск одежды и магазинов",
+    placeholder: "Найти одежду или магазин",
+    submit: "Найти",
+    filters: "Фильтры",
+  },
+
   header: {
     /** aria-label ссылки на избранное: число добавляется, когда есть что считать. */
     favorites: (count: number) => (count > 0 ? `Избранное, товаров: ${count}` : "Избранное"),
+    /** Добавка к подписи «Избранное» в нижнем меню. */
   },
 
   footer: {
@@ -81,17 +100,19 @@ export const ru = {
     photoPending: "Фото скоро",
     photoAlt: (title: string, n: number) => `${title}, фото ${n}`,
     askAvailability: "Уточнить наличие",
+    confirmed: (when: string) => `Наличие подтверждено ${when}`,
+    staleConfirmed: (when: string) => `Наличие подтверждали ${when}, уточните у магазина`,
     inStore: "Магазин",
   },
 
   contact: {
     /**
-     * Сообщение магазину в WhatsApp. Размер, цвет и цена вставляются, если известны;
+     * Сообщение магазину в WhatsApp. Размер, цвет, цена и ссылка на товар вставляются, если известны;
      * цена уже отформатирована (formatPrice).
      */
     availabilityMessage: (
       title: string,
-      details: { size?: string; color?: string; price?: string },
+      details: { size?: string; color?: string; price?: string; url?: string },
     ) => {
       const parts = [
         title,
@@ -99,7 +120,8 @@ export const ru = {
         details.color ?? null,
         details.price ?? null,
       ].filter(Boolean);
-      return `Здравствуйте! Увидел(а) на LookTab: ${parts.join(", ")}. Есть ли в наличии?`;
+      const text = `Здравствуйте! Увидел(а) на LookTab: ${parts.join(", ")}. Есть ли в наличии?`;
+      return details.url ? `${text}\n${details.url}` : text;
     },
   },
 
@@ -154,6 +176,9 @@ export const ru = {
   favorites,
   leads,
   pages,
+  storesPage,
+  storePage,
+  profilePage,
 
   design: {
     pageTitle: "Дизайн-кит",
@@ -178,21 +203,32 @@ export const ru = {
       favorite: "Избранное",
     },
     palette: {
-      paper: "Основной фон",
-      paperDeep: "Утопленный фон",
-      ink: "Текст и главные кнопки",
-      muted: "Второстепенный текст",
-      line: "Разделители",
-      lineStrong: "Границы полей",
-      accent: "Скидки и ключевое действие",
-      success: "В наличии",
+      usage: {
+        paper: "Основной фон",
+        "paper-deep": "Плейсхолдеры, утопленные поля",
+        surface: "Карточки, панели, поля ввода",
+        ink: "Текст",
+        muted: "Второстепенный текст",
+        line: "Разделители",
+        "line-strong": "Границы полей и плиток",
+        brand: "Главные кнопки, активные чипы и вкладки",
+        "brand-deep": "Наведение на главную кнопку",
+        "brand-soft": "Выбранное, мягкие подсказки",
+        "on-brand": "Текст на зелёном и тёмном",
+        ok: "Точка «наличие подтверждено»",
+        sale: "Только скидки",
+        "sale-soft": "Плашка скидки",
+        danger: "Ошибки, «продано», устаревшие данные",
+        night: "Тёмный баннер",
+        "night-muted": "Текст на тёмном баннере",
+      },
       contrast: "Контраст",
       onPaper: "на фоне",
     },
     typography: {
-      display: "Заголовки: Unbounded",
-      text: "Текст: Onest",
-      mono: "Метки и цены: IBM Plex Mono",
+      display: "Заголовки: Onest 700",
+      text: "Текст: Onest 400–500",
+      mono: "Цены и размеры: Onest, tabular-nums",
       sampleXl: "Вещи вашего размера",
       sampleLg: "Худи свободного кроя",
       sampleMd: "Находки до 10 000 ₸",
@@ -303,8 +339,8 @@ export const ru = {
       title: "Чего нет в проекте",
       items: [
         "Градиентов, свечения и размытых пятен",
-        "Теней и стекла",
-        "Скруглений больше 4 px",
+        "Стекла и жёстких теней: только мягкие тени карточек и нижней панели",
+        "Красного вне скидок и ошибок",
         "Эмодзи вместо иконок",
         "Трёх одинаковых карточек «иконка, заголовок, текст»",
       ],

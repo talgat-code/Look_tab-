@@ -157,6 +157,15 @@ export function createMockProductRepository(data: MockProductData): ProductRepos
         .map(({ item }) => item);
     },
 
+    async countByStore(scope: FacetsScope = {}) {
+      const counts: Record<string, number> = {};
+      for (const item of available()) {
+        if (scope.city && item.store.city !== scope.city) continue;
+        counts[item.storeId] = (counts[item.storeId] ?? 0) + 1;
+      }
+      return counts;
+    },
+
     async countByStyle(scope: FacetsScope = {}) {
       const items = available().filter((item) => !scope.city || item.store.city === scope.city);
       return Object.fromEntries(

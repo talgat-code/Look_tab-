@@ -8,7 +8,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-sm border font-sans font-medium transition-colors";
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border font-sans font-semibold transition-colors";
 
 /** Минимальная высота зоны нажатия — 44px (h-11), поэтому «малая» кнопка отличается шрифтом и отступами. */
 const sizes: Record<ButtonSize, string> = {
@@ -18,8 +18,8 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "border-ink bg-ink text-paper hover:border-accent hover:bg-accent",
-  secondary: "border-ink bg-transparent text-ink hover:bg-ink hover:text-paper",
+  primary: "border-brand bg-brand text-on-brand hover:border-brand-deep hover:bg-brand-deep",
+  secondary: "border-line bg-surface text-ink hover:border-ink",
   ghost: "border-transparent bg-transparent text-ink hover:bg-paper-deep",
 };
 

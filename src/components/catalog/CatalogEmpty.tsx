@@ -26,7 +26,7 @@ export function CatalogEmpty({ suggestions, resetHref, hasFilters }: CatalogEmpt
                 <li key={suggestion.key}>
                   <Link
                     href={suggestion.href}
-                    className="inline-flex min-h-11 items-center text-base underline underline-offset-4 transition-colors hover:text-accent"
+                    className="inline-flex min-h-11 items-center text-base underline underline-offset-4 transition-colors hover:text-brand"
                   >
                     {suggestion.label}
                   </Link>

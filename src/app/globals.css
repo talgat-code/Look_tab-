@@ -9,18 +9,27 @@
 @theme {
   /* ───────── Цвет ───────── */
   --color-*: initial;
-  --color-paper: #f3efe8; /* основной фон */
-  --color-paper-deep: #eae5db; /* утопленные поверхности: плейсхолдеры, поля */
-  --color-ink: #14130f; /* текст, главные кнопки */
-  --color-muted: #66625a; /* второстепенный текст: 5.3:1 на paper, 4.8:1 на paper-deep */
-  --color-line: #d9d3c7; /* разделители 1px, декоративные */
-  --color-line-strong: #857f72; /* границы интерактивных элементов: 3.5:1 (WCAG 1.4.11) */
-  --color-accent: #ba3820; /* скидки, ключевое действие: 5.0:1 на paper */
-  --color-success: #2f5d3a; /* «в наличии», подтверждение: 6.7:1 на paper */
+  --color-paper: #f7f4ee; /* основной фон */
+  --color-paper-deep: #eee9df; /* утопленные поверхности: плейсхолдеры, чипы, поля */
+  --color-surface: #ffffff; /* карточки, панели, поля ввода */
+  --color-ink: #1c1b18; /* текст */
+  --color-muted: #67635b; /* второстепенный текст: AA на paper, paper-deep и surface */
+  --color-line: #e4ded3; /* разделители 1px, декоративные */
+  --color-line-strong: #878175; /* границы интерактивных элементов: 3:1 (WCAG 1.4.11) */
+  --color-brand: #165636; /* зелёный логотипа: главные кнопки, активные чипы и вкладки */
+  --color-brand-deep: #0e3e26; /* hover главной кнопки */
+  --color-brand-soft: #e2ece5; /* мягкий зелёный фон: выбранное, подсказки */
+  --color-on-brand: #ffffff; /* текст на brand и night */
+  --color-ok: #2f8f5b; /* точка «наличие подтверждено» */
+  --color-sale: #b42318; /* только скидки: текст на sale-soft */
+  --color-sale-soft: #fde7e4; /* плашка скидки */
+  --color-danger: #b42318; /* ошибки, «продано», устаревшие данные */
+  --color-night: #1f2622; /* тёмный баннер на главной */
+  --color-night-muted: #c9cfc9; /* второстепенный текст на night */
 
-  /* ───────── Типографика ───────── */
+  /* ───────── Типографика: один гротеск Onest ───────── */
   --text-*: initial;
-  --text-label: 0.75rem; /* моно-метки */
+  --text-label: 0.75rem; /* метки капсом */
   --text-label--line-height: 1rem;
   --text-label--letter-spacing: 0.08em;
   --text-xs: 0.75rem;
@@ -35,24 +44,30 @@
   --text-xl--line-height: 1.75rem;
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 2rem;
-  --text-display-md: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
-  --text-display-md--line-height: 1.05;
-  --text-display-md--letter-spacing: -0.03em;
-  --text-display-lg: clamp(2.125rem, 1.3rem + 4vw, 4.5rem);
-  --text-display-lg--line-height: 1;
-  --text-display-lg--letter-spacing: -0.035em;
-  --text-display-xl: clamp(2.5rem, 1rem + 7vw, 7.5rem);
-  --text-display-xl--line-height: 0.94;
-  --text-display-xl--letter-spacing: -0.045em;
+  --text-display-md: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-lg: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-display-xl: clamp(2rem, 1.2rem + 3.6vw, 4rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
 
-  /* ───────── Скругления: 0–4px, больше нельзя ───────── */
+  /* ───────── Скругления ───────── */
   --radius-*: initial;
   --radius-none: 0;
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-sm: 8px; /* мелкие элементы: свотчи-квадраты, бейджи */
+  --radius-md: 12px; /* поля, плитки размеров */
+  --radius-lg: 16px; /* карточки, фото */
+  --radius-xl: 24px; /* баннеры, шторки */
+  --radius-full: 9999px; /* кнопки, чипы, круглые кнопки */
 
-  /* ───────── Без теней и размытия ───────── */
+  /* ───────── Мягкие тени: карточки и нижняя панель ───────── */
   --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(28 27 24 / 0.05), 0 4px 16px rgb(28 27 24 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(28 27 24 / 0.06), 0 12px 32px rgb(28 27 24 / 0.1);
+  --shadow-bar: 0 -1px 0 rgb(28 27 24 / 0.04), 0 -6px 24px rgb(28 27 24 / 0.08);
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --blur-*: initial;
@@ -129,9 +144,9 @@
 /* Шрифты подключает next/font (src/config/fonts.ts) и отдаёт CSS-переменные. */
 @theme inline {
   --font-*: initial;
-  --font-display: var(--font-unbounded), "Arial Black", sans-serif;
   --font-sans: var(--font-onest), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", monospace;
+  /* Заголовки — тот же Onest, жирность задаёт утилита font-display. */
+  --font-display: var(--font-onest), system-ui, sans-serif;
 }
 
 @layer base {
@@ -164,14 +179,21 @@
   }
 
   ::selection {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
   }
 
-  /* Видимый фокус для клавиатуры: 2px ink + зазор 2px (читается и на ink, и на accent). */
+  /* Видимый фокус для клавиатуры: 2px ink + зазор 2px (читается и на brand, и на night). */
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
+  }
+
+  /* Заголовки жирные по умолчанию (Onest 700), утилиты могут переопределить. */
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
   }
 
   button,
@@ -211,41 +233,40 @@
   }
 }
 
-/* Служебная метка: моно, капсом, приглушённая. Для категорий, дат, подписей. */
-@utility label-mono {
-  font-family: var(--font-mono);
+/* Маленькая метка капсом: «ЛОКАЛЬНЫЕ БУТИКИ», подписи групп. Единственное место для капса. */
+@utility eyebrow {
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
   text-transform: uppercase;
 }
 
-/* Цены и размеры: моноширинные цифры. */
+/* Цены, размеры, счётчики: цифры одинаковой ширины. */
 @utility figures {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Визуальный фон Hero: subtle geometric pattern. */
-.hero-visual {
-  background:
-    radial-gradient(ellipse 80% 60% at 85% 20%, rgba(186, 56, 32, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 80% at 10% 80%, rgba(102, 98, 90, 0.05) 0%, transparent 50%),
-    linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-deep) 100%);
+/* Горизонтальные ленты (карточки, чипы): прокрутка пальцем без полосы. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.hero-visual::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 79px,
-    var(--color-line) 79px,
-    var(--color-line) 80px
-  );
-  opacity: 0.3;
+/* Нижняя панель над «домашней полоской» iOS. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pb-safe-3 {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+/* Отступ под нижнее меню телефона с учётом «чёлки» iOS. */
+@utility pb-bottom-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 /* Уважаем системную настройку «уменьшить движение». */

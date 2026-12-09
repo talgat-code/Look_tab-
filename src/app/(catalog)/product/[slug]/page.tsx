@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProductGallery } from "@/components/catalog/ProductGallery";
-import { ProductGrid } from "@/components/catalog/ProductGrid";
+import { FreshnessDot } from "@/components/catalog/FreshnessDot";
 import { PriceTag } from "@/components/catalog/PriceTag";
 import { DiscountBadge, LastSizeBadge, NewBadge } from "@/components/catalog/ProductBadges";
+import { ProductGallery } from "@/components/catalog/ProductGallery";
+import { ProductRail } from "@/components/catalog/ProductRail";
+import { StoreCard } from "@/components/catalog/StoreCard";
 import { Container } from "@/components/layout/Container";
+import { SectionHeading } from "@/components/layout/SectionHeading";
+import { Badge } from "@/components/ui/Badge";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
@@ -12,9 +16,11 @@ import { routes } from "@/config/navigation";
 import { getCity, indexCatalogPages, isDemoData, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { ProductPurchase } from "@/features/catalog/ProductPurchase";
+import { ProductTopBar } from "@/features/catalog/ProductTopBar";
 import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/features/catalog/product-json-ld";
 import { FavoriteButton } from "@/features/favorites/FavoriteButton";
 import { buildInstagramLink } from "@/features/stores/contact-links";
+import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format-price";
 import { formatRelativeDate } from "@/lib/format-date";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -78,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
   const when = formatRelativeDate(product.updatedAt, now);
   const city = getCity(product.store.city)?.name ?? product.store.city;
   const instagram = buildInstagramLink(product.store);
-  const similar = await productRepository.listSimilar(product.id, 4);
+  const similar = await productRepository.listSimilar(product.id, 5);
 
   const url = `${siteConfig.url}${routes.product(product.slug)}`;
   const jsonLd = [
@@ -91,9 +97,11 @@ export default async function ProductPage({ params }: Props) {
   ];
 
   return (
-    <Container className="pt-6 pb-section">
+    <Container className="pb-section">
+      <ProductTopBar title={product.title} url={url} className="md:hidden" />
       <Breadcrumbs
         label={t.breadcrumbLabel}
+        className="hidden pt-6 md:flex"
         items={[
           { label: ru.catalogPage.breadcrumbHome, href: routes.home },
           { label: ru.catalogPage.title, href: routes.catalog },
@@ -101,114 +109,115 @@ export default async function ProductPage({ params }: Props) {
         ]}
       />
 
-      <div className="mt-4 grid-page gap-y-8">
+      <div className="grid-page gap-y-5 md:mt-4 md:gap-y-8">
         <ProductGallery
           images={product.images}
           title={product.title}
           className="col-span-4 md:col-span-8 lg:col-span-7"
+          badges={
+            available ? (
+              <>
+                {discount > 0 && <DiscountBadge percent={discount} />}
+                {hasLastSize(product) && <LastSizeBadge />}
+                {isNewProduct(product, now) && <NewBadge />}
+              </>
+            ) : (
+              <Badge tone="ink">{t.soldOut.badge}</Badge>
+            )
+          }
+          action={<FavoriteButton productId={product.id} title={product.title} />}
         />
 
-        <div className="col-span-4 md:col-span-8 lg:col-span-5 lg:col-start-8">
-          <div className="flex flex-col gap-6">
-            <header>
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                {!available && <span className="label-mono text-accent">{t.soldOut.badge}</span>}
-                {available && discount > 0 && <DiscountBadge percent={discount} />}
-                {available && hasLastSize(product) && <LastSizeBadge />}
-                {available && isNewProduct(product, now) && <NewBadge />}
-              </div>
-              <p className="mb-2 label-mono text-muted">{product.store.name}</p>
-              <h1 className="font-display text-display-md text-balance">{product.title}</h1>
-              <PriceTag
-                price={product.price}
-                oldPrice={product.oldPrice}
-                size="lg"
-                className="mt-4"
-              />
-              {isDemoData && <p className="mt-2 label-mono text-muted">{t.demoNote}</p>}
-            </header>
-
-            {!available && (
-              <div className="flex flex-col items-start gap-4">
-                <Notice tone="warning" title={t.soldOut.badge} className="w-full">
-                  {t.soldOut.text}
-                </Notice>
-                {/* Если похожих нет, всё равно оставляем путь дальше. */}
-                {similar.length === 0 && (
-                  <ButtonLink href={routes.catalog} variant="secondary">
-                    {t.soldOut.catalog}
-                  </ButtonLink>
-                )}
-              </div>
-            )}
-
+        <div className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-5 lg:col-start-8">
+          <header className="flex flex-col gap-2">
             {available && (
-              <div className="flex flex-col gap-3">
-                <p className="figures text-sm text-muted">{t.updated(when)}</p>
-                {stale && (
-                  <Notice tone="warning" title={t.stale.title}>
-                    {t.stale.text(when)}
-                  </Notice>
+              <p
+                className={cn(
+                  "flex items-center gap-2 text-sm font-medium",
+                  stale ? "text-danger" : "text-brand",
                 )}
-              </div>
+              >
+                <FreshnessDot stale={stale} className="size-2" />
+                {stale ? ru.product.staleConfirmed(when) : ru.product.confirmed(when)}
+              </p>
             )}
+            <h1 className="font-display text-2xl leading-tight text-balance md:text-display-md">
+              {product.title}
+            </h1>
+            <PriceTag price={product.price} oldPrice={product.oldPrice} size="lg" />
+            {isDemoData && <p className="text-xs text-muted">{t.demoNote}</p>}
+          </header>
 
-            {available ? (
-              <ProductPurchase product={product} />
-            ) : (
-              <div>
-                <FavoriteButton productId={product.id} title={product.title} withLabel />
-              </div>
-            )}
+          {available && stale && (
+            <Notice tone="warning" title={t.stale.title}>
+              {t.stale.text(when)}
+            </Notice>
+          )}
 
-            <section aria-labelledby="description-title" className="border-t border-line pt-6">
-              <h2 id="description-title" className="mb-3 label-mono text-muted">
-                {t.descriptionTitle}
-              </h2>
-              <p className="max-w-[56ch] text-base">{product.description}</p>
-            </section>
+          {available ? (
+            <ProductPurchase product={product} url={url} />
+          ) : (
+            <div className="flex flex-col items-start gap-4">
+              <Notice tone="warning" title={t.soldOut.badge} className="w-full">
+                {t.soldOut.text}
+              </Notice>
+              {/* Если похожих нет, всё равно оставляем путь дальше. */}
+              {similar.length === 0 && (
+                <ButtonLink href={routes.catalog} variant="secondary">
+                  {t.soldOut.catalog}
+                </ButtonLink>
+              )}
+            </div>
+          )}
 
-            <section aria-labelledby="store-title" className="border-t border-line pt-6">
-              <h2 id="store-title" className="mb-4 label-mono text-muted">
-                {t.store.title}
-              </h2>
-              <p className="mb-4 text-lg font-medium">{product.store.name}</p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
-                <dt className="text-muted">{t.store.address}</dt>
-                <dd>{product.store.address}</dd>
-                <dt className="text-muted">{t.store.city}</dt>
-                <dd>{city}</dd>
-                <dt className="text-muted">{t.store.hours}</dt>
-                <dd>{product.store.workingHours}</dd>
-                {instagram && (
-                  <>
-                    <dt className="text-muted">{t.store.instagram}</dt>
-                    <dd>
-                      <a
-                        href={instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent"
-                      >
-                        @{product.store.instagram}
-                        <span className="sr-only"> ({ru.common.opensInNewTab})</span>
-                      </a>
-                    </dd>
-                  </>
-                )}
-              </dl>
-            </section>
-          </div>
+          <section aria-labelledby="store-title" className="flex flex-col gap-3">
+            <h2 id="store-title" className="sr-only">
+              {t.store.title}
+            </h2>
+            <StoreCard
+              variant="row"
+              store={product.store}
+              href={routes.store(product.store.slug)}
+            />
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 px-1 text-sm">
+              <dt className="text-muted">{t.store.city}</dt>
+              <dd>{city}</dd>
+              <dt className="text-muted">{t.store.hours}</dt>
+              <dd>{product.store.workingHours}</dd>
+              {instagram && (
+                <>
+                  <dt className="self-center text-muted">{t.store.instagram}</dt>
+                  <dd>
+                    <a
+                      href={instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4 hover:text-brand-deep"
+                    >
+                      @{product.store.instagram}
+                      <span className="sr-only"> ({ru.common.opensInNewTab})</span>
+                    </a>
+                  </dd>
+                </>
+              )}
+            </dl>
+          </section>
+
+          <section aria-labelledby="description-title" className="border-t border-line pt-5">
+            <h2 id="description-title" className="mb-2 text-base font-semibold">
+              {t.descriptionTitle}
+            </h2>
+            <p className="max-w-[56ch] text-base text-muted">{product.description}</p>
+          </section>
         </div>
       </div>
 
       {similar.length > 0 && (
-        <section aria-labelledby="similar-title" className="mt-section border-t border-ink pt-8">
-          <h2 id="similar-title" className="font-display text-display-md">
-            {t.similar.title}
-          </h2>
-          <p className="mt-2 mb-8 text-muted">{t.similar.lead}</p>
-          <ProductGrid
+        <section aria-labelledby="similar-title" className="mt-section-sm">
+          <SectionHeading id="similar-title" title={t.similar.title} className="mb-1" />
+          <p className="mb-4 text-sm text-muted">{t.similar.lead}</p>
+          <ProductRail
+            labelledBy="similar-title"
             products={similar}
             now={now}
             getHref={(item) => routes.product(item.slug)}

@@ -3,14 +3,23 @@
  * Источник истины — токены в src/app/globals.css; palette.test.ts следит, чтобы значения совпадали.
  */
 export const palette = [
-  { token: "paper", hex: "#f3efe8" },
-  { token: "paper-deep", hex: "#eae5db" },
-  { token: "ink", hex: "#14130f" },
-  { token: "muted", hex: "#66625a" },
-  { token: "line", hex: "#d9d3c7" },
-  { token: "line-strong", hex: "#857f72" },
-  { token: "accent", hex: "#ba3820" },
-  { token: "success", hex: "#2f5d3a" },
+  { token: "paper", hex: "#f7f4ee" },
+  { token: "paper-deep", hex: "#eee9df" },
+  { token: "surface", hex: "#ffffff" },
+  { token: "ink", hex: "#1c1b18" },
+  { token: "muted", hex: "#67635b" },
+  { token: "line", hex: "#e4ded3" },
+  { token: "line-strong", hex: "#878175" },
+  { token: "brand", hex: "#165636" },
+  { token: "brand-deep", hex: "#0e3e26" },
+  { token: "brand-soft", hex: "#e2ece5" },
+  { token: "on-brand", hex: "#ffffff" },
+  { token: "ok", hex: "#2f8f5b" },
+  { token: "sale", hex: "#b42318" },
+  { token: "sale-soft", hex: "#fde7e4" },
+  { token: "danger", hex: "#b42318" },
+  { token: "night", hex: "#1f2622" },
+  { token: "night-muted", hex: "#c9cfc9" },
 ] as const;
 
 export type PaletteToken = (typeof palette)[number]["token"];

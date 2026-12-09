@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
 
@@ -17,6 +17,8 @@ interface SizePickerProps {
   /** Имя группы радио-кнопок (нужно для отправки формы). */
   name?: string;
   legend?: string;
+  /** Справа от заголовка группы, например «Таблица размеров». */
+  aside?: ReactNode;
   className?: string;
 }
 
@@ -31,6 +33,7 @@ export function SizePicker({
   onValueChange,
   name,
   legend = ru.sizePicker.legend,
+  aside,
   className,
 }: SizePickerProps) {
   const groupId = useId();
@@ -39,8 +42,14 @@ export function SizePicker({
 
   return (
     <fieldset className={cn("min-w-0", className)}>
-      <legend className="mb-2 label-mono text-muted">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <legend className="sr-only">{legend}</legend>
+      <div className="mb-2 flex min-h-11 items-center justify-between gap-4">
+        <span aria-hidden className="text-base font-semibold">
+          {legend}
+        </span>
+        {aside}
+      </div>
+      <div className="grid grid-cols-5 gap-2">
         {sizes.map((option) => {
           const id = `${groupId}-${option.size}`;
           return (
@@ -61,10 +70,10 @@ export function SizePicker({
               <label
                 htmlFor={id}
                 className={cn(
-                  "inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm border border-line-strong px-3 figures text-sm transition-colors select-none",
-                  "peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper hover:border-ink",
+                  "flex h-12 w-full cursor-pointer items-center justify-center rounded-md border border-line-strong bg-surface px-2 text-sm font-semibold figures transition-colors select-none",
+                  "peer-checked:border-brand peer-checked:bg-brand peer-checked:text-on-brand hover:border-ink",
                   "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
-                  "peer-disabled:cursor-not-allowed peer-disabled:border-line peer-disabled:text-muted peer-disabled:line-through peer-disabled:hover:border-line",
+                  "peer-disabled:cursor-not-allowed peer-disabled:border-line peer-disabled:bg-paper-deep peer-disabled:text-muted peer-disabled:line-through peer-disabled:hover:border-line",
                 )}
               >
                 {option.size}

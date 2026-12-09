@@ -84,7 +84,7 @@ async function CatalogResults({
   return (
     <>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="figures text-sm text-muted" role="status">
+        <p className="text-sm text-muted figures" role="status">
           {t.found(result.total)} {plural(result.total, t.itemForms)}
         </p>
         <SortSelect />
@@ -175,7 +175,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
       />
 
       <header className="mt-4 mb-8 max-w-3xl">
-        {onlyStyle && <p className="mb-3 label-mono text-muted">{t.collectionEyebrow}</p>}
+        {onlyStyle && <p className="mb-3 eyebrow text-muted">{t.collectionEyebrow}</p>}
         <h1 className="font-display text-display-lg text-balance">
           {onlyStyle ? onlyStyle.title : t.title}
         </h1>

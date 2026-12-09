@@ -1,13 +1,13 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-export type BadgeTone = "accent" | "ink" | "outline" | "success";
+export type BadgeTone = "sale" | "ink" | "outline" | "brand";
 
 const tones: Record<BadgeTone, string> = {
-  accent: "bg-accent text-paper border-accent",
+  sale: "bg-sale-soft text-sale border-sale-soft",
   ink: "bg-ink text-paper border-ink",
-  outline: "bg-paper text-ink border-ink",
-  success: "bg-success text-paper border-success",
+  outline: "bg-surface text-ink border-line",
+  brand: "bg-brand text-on-brand border-brand",
 };
 
 export interface BadgeProps extends ComponentProps<"span"> {
@@ -19,7 +19,7 @@ export function Badge({ tone = "ink", className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex min-h-6 items-center rounded-sm border px-2 py-0.5 label-mono leading-4 font-medium",
+        "inline-flex min-h-7 items-center rounded-sm border px-2 py-0.5 text-sm leading-5 font-semibold figures",
         tones[tone],
         className,
       )}

@@ -29,9 +29,9 @@ export function Checkbox({ label, error, className, id, ...props }: CheckboxProp
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none flex size-5 items-center justify-center rounded-sm border bg-paper text-paper transition-colors",
-              error ? "border-accent" : "border-line-strong",
-              "peer-checked:border-ink peer-checked:bg-ink peer-checked:*:opacity-100",
+              "pointer-events-none flex size-5 items-center justify-center rounded-sm border bg-surface text-on-brand transition-colors",
+              error ? "border-danger" : "border-line-strong",
+              "peer-checked:border-brand peer-checked:bg-brand peer-checked:*:opacity-100",
               "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
               "peer-disabled:border-line peer-disabled:bg-paper-deep",
             )}
@@ -44,7 +44,7 @@ export function Checkbox({ label, error, className, id, ...props }: CheckboxProp
         </label>
       </div>
       {error && (
-        <p id={errorId(inputId)} className="text-xs font-medium text-accent">
+        <p id={errorId(inputId)} className="text-xs font-medium text-danger">
           {error}
         </p>
       )}

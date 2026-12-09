@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { routes } from "@/config/navigation";
 import { indexCatalogPages, siteConfig } from "@/config/site";
-import { collectionRepository, productRepository } from "@/server/repositories";
+import { collectionRepository, productRepository, storeRepository } from "@/server/repositories";
 
 const absolute = (path: string) => `${siteConfig.url}${path}`;
 
 /**
  * Всегда: главная, «О проекте», политика. Каталог, подборки (`/catalog?style=…`) и карточки
- * товаров добавляются, только когда данные настоящие (indexCatalogPages, то есть
+ * товаров, магазины добавляются, только когда данные настоящие (indexCatalogPages, то есть
  * NEXT_PUBLIC_DEMO_DATA=false). С демо-данными в sitemap не должно быть выдуманных магазинов.
  * Адреса `/favorites`, `/design` и `/api` в sitemap не входят.
  */
@@ -19,8 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   if (!indexCatalogPages) return entries;
 
-  const [collections, products] = await Promise.all([
+  const [collections, stores, products] = await Promise.all([
     collectionRepository.list(),
+    storeRepository.list({ city: siteConfig.defaultCity }),
     productRepository.list({ city: siteConfig.defaultCity, pageSize: 60 }),
   ]);
 
@@ -29,6 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absolute(routes.catalog), changeFrequency: "daily", priority: 0.9 },
     ...collections.map((collection) => ({
       url: absolute(routes.collection(collection.slug)),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+    { url: absolute(routes.stores), changeFrequency: "weekly", priority: 0.7 },
+    ...stores.map((store) => ({
+      url: absolute(routes.store(store.slug)),
       changeFrequency: "daily" as const,
       priority: 0.7,
     })),

@@ -42,7 +42,7 @@ export function Section({
         {(eyebrow || title || aside) && (
           <header className="mb-8 grid-page md:mb-12">
             <div className="col-span-4 md:col-span-5 lg:col-span-6">
-              {eyebrow && <p className="mb-3 label-mono text-muted">{eyebrow}</p>}
+              {eyebrow && <p className="mb-3 eyebrow text-muted">{eyebrow}</p>}
               {title && (
                 <h2 id={headingId} className="font-display text-display-lg text-balance">
                   {title}

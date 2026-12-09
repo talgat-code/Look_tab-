@@ -12,7 +12,7 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/** Пустая выдача, ошибка, нет данных. Тонкая линия сверху и снизу вместо карточки. */
+/** Пустая выдача, ошибка, нет данных: белая карточка с иконкой, текстом и действием. */
 export function EmptyState({
   title,
   description,
@@ -24,15 +24,19 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-start gap-4 border-y border-line py-10 md:py-14",
+        "flex flex-col items-center gap-3 rounded-lg bg-surface px-6 py-10 text-center shadow-card md:py-14",
         className,
       )}
     >
-      {icon && <span className="text-muted [&_svg]:size-7">{icon}</span>}
+      {icon && (
+        <span className="mb-1 inline-flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand [&_svg]:size-7">
+          {icon}
+        </span>
+      )}
       <h2
         className={cn(
-          "max-w-[22ch] font-display text-balance",
-          compact ? "text-2xl" : "text-display-md",
+          "max-w-[24ch] font-display text-balance",
+          compact ? "text-xl" : "text-display-md",
         )}
       >
         {title}

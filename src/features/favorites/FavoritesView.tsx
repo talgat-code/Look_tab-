@@ -112,10 +112,10 @@ function FavoritesContent() {
 
       {unavailable.length > 0 && (
         <section aria-labelledby="unavailable-title">
-          <h2 id="unavailable-title" className="mb-4 label-mono text-muted">
+          <h2 id="unavailable-title" className="mb-4 eyebrow text-muted">
             {t.unavailableHeading}
           </h2>
-          <ul className="border-t border-ink">
+          <ul className="border-t border-line">
             {unavailable.map((entry) => (
               <li
                 key={entry.id}
@@ -123,10 +123,10 @@ function FavoritesContent() {
               >
                 {entry.state === "sold_out" ? (
                   <div>
-                    <p className="mb-1 label-mono text-accent">{t.unavailable.soldOut}</p>
+                    <p className="mb-1 eyebrow text-danger">{t.unavailable.soldOut}</p>
                     <Link
                       href={routes.product(entry.product.slug)}
-                      className="text-base font-medium underline underline-offset-4 hover:text-accent"
+                      className="text-base font-medium underline underline-offset-4 hover:text-brand"
                     >
                       {entry.product.title}
                     </Link>

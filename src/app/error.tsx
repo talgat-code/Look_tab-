@@ -15,10 +15,10 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <Container className="py-section">
       <div className="grid-page gap-y-6">
-        <p className="col-span-4 label-mono text-muted md:col-span-8 lg:col-span-12">
+        <p className="col-span-4 eyebrow text-muted md:col-span-8 lg:col-span-12">
           {ru.errors.errorCode}
         </p>
-        <div className="col-span-4 flex flex-col items-start gap-4 border-t border-ink pt-4 md:col-span-6 lg:col-span-6">
+        <div className="col-span-4 flex flex-col items-start gap-4 border-t border-line pt-4 md:col-span-6 lg:col-span-6">
           <h1 className="font-display text-display-lg text-balance">{ru.errors.errorTitle}</h1>
           <p className="max-w-[44ch] text-base text-muted">{ru.errors.errorText}</p>
           <div className="flex flex-wrap gap-3">

@@ -31,7 +31,7 @@ export function DialogCloseButton({ className }: { className?: string }) {
     <DialogPrimitive.Close
       aria-label={ru.common.close}
       className={cn(
-        "inline-flex size-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-paper-deep",
+        "inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-paper-deep",
         className,
       )}
     >
@@ -57,13 +57,13 @@ export function DialogContent({ title, description, children, className }: Dialo
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] animate-sheet-in overflow-y-auto border-t border-ink bg-paper p-6",
-          "md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[min(32rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-sm md:border",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] animate-sheet-in overflow-y-auto rounded-t-xl bg-surface p-6 shadow-raised",
+          "md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[min(32rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl",
           className,
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <DialogPrimitive.Title className="font-display text-xl leading-tight tracking-[-0.03em]">
+          <DialogPrimitive.Title className="font-display text-xl leading-tight font-bold">
             {title}
           </DialogPrimitive.Title>
           <DialogCloseButton className="-mt-2 -mr-3 shrink-0" />

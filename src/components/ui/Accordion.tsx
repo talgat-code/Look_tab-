@@ -11,7 +11,12 @@ export function AccordionItem({
   className,
   ...props
 }: ComponentProps<typeof AccordionPrimitive.Item>) {
-  return <AccordionPrimitive.Item className={cn("border-b border-line", className)} {...props} />;
+  return (
+    <AccordionPrimitive.Item
+      className={cn("border-b border-line last:border-b-0", className)}
+      {...props}
+    />
+  );
 }
 
 /** Заголовок вопроса. Radix сам ставит aria-expanded и управляет стрелками, Home и End. */
@@ -24,7 +29,7 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="m-0">
       <AccordionPrimitive.Trigger
         className={cn(
-          "group flex min-h-14 w-full items-center justify-between gap-6 py-4 text-left text-lg font-medium transition-colors hover:text-accent",
+          "group flex min-h-14 w-full items-center justify-between gap-6 py-4 text-left text-lg font-medium transition-colors hover:text-brand",
           className,
         )}
         {...props}

@@ -13,7 +13,7 @@ interface FieldProps {
 }
 
 export const fieldControl =
-  "h-12 w-full rounded-sm border border-line-strong bg-paper px-3 text-base text-ink placeholder:text-muted transition-colors hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-paper-deep disabled:text-muted aria-[invalid=true]:border-accent";
+  "h-12 w-full rounded-md border border-line-strong bg-surface px-4 text-base text-ink placeholder:text-muted transition-colors hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-paper-deep disabled:text-muted aria-[invalid=true]:border-danger";
 
 export const hintId = (id: string) => `${id}-hint`;
 export const errorId = (id: string) => `${id}-error`;
@@ -32,7 +32,7 @@ export function Field({ id, label, hint, error, hideLabel, className, children }
         </p>
       )}
       {error && (
-        <p id={errorId(id)} className="text-xs font-medium text-accent">
+        <p id={errorId(id)} className="text-xs font-medium text-danger">
           {error}
         </p>
       )}

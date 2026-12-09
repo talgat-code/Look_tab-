@@ -16,7 +16,7 @@ export function FavoritesLink({ className }: { className?: string }) {
       href={routes.favorites}
       aria-label={ru.header.favorites(count)}
       className={cn(
-        "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium transition-colors hover:text-accent",
+        "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium transition-colors hover:text-brand",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function FavoritesLink({ className }: { className?: string }) {
       {count > 0 && (
         <span
           aria-hidden
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-ink px-1 figures text-xs text-paper"
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-semibold text-on-brand figures"
         >
           {count}
         </span>

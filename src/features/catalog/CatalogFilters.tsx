@@ -66,8 +66,8 @@ export function CatalogSidebar(options: FilterOptions) {
 
   return (
     <aside aria-label={t.filtersTitle} aria-busy={pending} className="lg:sticky lg:top-24">
-      <div className="mb-4 flex items-center justify-between border-b border-ink pb-2">
-        <h2 className="label-mono">{t.filtersTitle}</h2>
+      <div className="mb-4 flex items-center justify-between border-b border-line pb-2">
+        <h2 className="eyebrow">{t.filtersTitle}</h2>
         <Button
           variant="ghost"
           size="sm"
@@ -178,7 +178,7 @@ export function CatalogFilterSheet(options: FilterOptions) {
           {activeCount > 0 && (
             <span
               aria-hidden
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-ink px-1 figures text-xs text-paper"
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-semibold text-on-brand figures"
             >
               {activeCount}
             </span>
@@ -193,7 +193,7 @@ export function CatalogFilterSheet(options: FilterOptions) {
           className="fixed inset-0 z-50 flex animate-sheet-in flex-col bg-paper"
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-gutter">
-            <DialogPrimitive.Title className="font-display text-xl tracking-[-0.03em]">
+            <DialogPrimitive.Title className="font-display text-xl font-bold tracking-tight">
               {t.filtersTitle}
             </DialogPrimitive.Title>
             <DialogCloseButton className="-mr-3" />
