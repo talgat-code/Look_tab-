@@ -1,32 +1,18 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { ActiveFilters } from "@/components/catalog/ActiveFilters";
-import { CatalogEmpty } from "@/components/catalog/CatalogEmpty";
-import { ProductGrid, ProductGridSkeleton } from "@/components/catalog/ProductGrid";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Pagination } from "@/components/ui/Pagination";
 import { routes } from "@/config/navigation";
-import { cities, indexCatalogPages, siteConfig } from "@/config/site";
+import { indexCatalogPages } from "@/config/site";
 import { ru } from "@/content/ru";
-import {
-  buildActiveFilters,
-  buildEmptySuggestions,
-  catalogHref,
-  countPanelFilters,
-} from "@/features/catalog/active-filters";
-import { CatalogFilterSheet, CatalogSidebar, SortSelect } from "@/features/catalog/CatalogFilters";
-import { getCatalogFor } from "@/features/catalog/get-catalog";
+import { catalogHref, countPanelFilters } from "@/features/catalog/active-filters";
+import { CatalogBrowser } from "@/features/catalog/CatalogBrowser";
 import { normalizeSearchText } from "@/features/catalog/normalize-search";
 import { getCatalogSeo } from "@/features/catalog/seo";
-import { FavoriteButton } from "@/features/favorites/FavoriteButton";
-import { plural } from "@/lib/plural";
 import { parseProductQuery, toSearchParams } from "@/lib/url-state";
-import { collectionRepository, productRepository } from "@/server/repositories";
-import type { ProductQuery } from "@/types";
+import { collectionRepository } from "@/server/repositories";
 
 const t = ru.catalogPage;
 
@@ -64,73 +50,6 @@ export async function generateMetadata({
   };
 }
 
-const pageHref = (query: ProductQuery, page: number) => {
-  const qs = toSearchParams({ ...query, page }).toString();
-  return qs ? `${routes.catalog}?${qs}` : routes.catalog;
-};
-
-async function CatalogResults({
-  urlQuery,
-  styleTitles,
-}: {
-  urlQuery: ProductQuery;
-  styleTitles: Record<string, string>;
-}) {
-  const { result } = await getCatalogFor(urlQuery);
-  const now = new Date();
-  const chips = buildActiveFilters(urlQuery, styleTitles);
-  const resetHref = routes.catalog;
-
-  return (
-    <>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted figures" role="status">
-          {t.found(result.total)} {plural(result.total, t.itemForms)}
-        </p>
-        <SortSelect />
-      </div>
-
-      <ActiveFilters filters={chips} resetHref={resetHref} />
-
-      <div className={chips.length > 0 ? "mt-6" : undefined}>
-        {result.total === 0 ? (
-          <CatalogEmpty
-            suggestions={buildEmptySuggestions(urlQuery)}
-            resetHref={resetHref}
-            hasFilters={chips.length > 0}
-          />
-        ) : (
-          <>
-            <ProductGrid
-              products={result.items}
-              now={now}
-              headingLevel={2}
-              className="lg:grid-cols-3 xl:grid-cols-4"
-              getHref={(product) => routes.product(product.slug)}
-              renderAction={(product) => (
-                <FavoriteButton productId={product.id} title={product.title} />
-              )}
-            />
-            <Pagination
-              page={result.page}
-              pageCount={result.pageCount}
-              getHref={(page) => pageHref(urlQuery, page)}
-              labels={{
-                nav: t.pagination.label,
-                previous: t.pagination.previous,
-                next: t.pagination.next,
-                page: t.pagination.page,
-                current: t.pagination.current,
-              }}
-              className="mt-12"
-            />
-          </>
-        )}
-      </div>
-    </>
-  );
-}
-
 export default async function CatalogPage({ searchParams }: { searchParams: SearchParams }) {
   const parsed = parseProductQuery(await searchParams);
 
@@ -139,25 +58,13 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   if (normalized.changed) redirect(catalogHref(normalized.query));
   const urlQuery = normalized.query;
 
-  const [collections, facets] = await Promise.all([
-    collectionRepository.list(),
-    productRepository.getFacets({ city: siteConfig.defaultCity }),
-  ]);
-  const styleOptions = collections.map(({ slug, title }) => ({ slug, title }));
-  const styleTitles = Object.fromEntries(styleOptions.map(({ slug, title }) => [slug, title]));
+  const collections = await collectionRepository.list();
 
   // Подборка: каталог с одним стилем. Для неё свой заголовок и описание.
   const onlyStyle =
     urlQuery.styles?.length === 1 && countPanelFilters(urlQuery) === 1 && !urlQuery.text
       ? collections.find((collection) => collection.slug === urlQuery.styles![0])
       : undefined;
-
-  const filterOptions = {
-    styleOptions,
-    sizeOptions: facets.sizes,
-    cities,
-    defaultCity: siteConfig.defaultCity,
-  };
 
   const hiddenParams = [
     ...toSearchParams({ ...urlQuery, text: undefined, page: undefined }).entries(),
@@ -208,23 +115,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
         </Button>
       </form>
 
-      <div className="mb-6 lg:hidden">
-        <CatalogFilterSheet {...filterOptions} />
-      </div>
-
-      <div className="grid-page gap-y-8">
-        <div className="col-span-3 hidden lg:block">
-          <CatalogSidebar {...filterOptions} />
-        </div>
-        <div className="col-span-4 md:col-span-8 lg:col-span-9">
-          <Suspense
-            key={toSearchParams(urlQuery).toString()}
-            fallback={<ProductGridSkeleton count={8} className="lg:grid-cols-3 xl:grid-cols-4" />}
-          >
-            <CatalogResults urlQuery={urlQuery} styleTitles={styleTitles} />
-          </Suspense>
-        </div>
-      </div>
+      <CatalogBrowser urlQuery={urlQuery} />
     </Container>
   );
 }

@@ -28,4 +28,6 @@ export function buildImages(title: string, color: string): ProductImage[] {
 
 export const LETTER_SIZES = ["XS", "S", "M", "L", "XL"] as const;
 export const LETTER_SIZES_XXL = ["S", "M", "L", "XL", "XXL"] as const;
-export const WAIST_SIZES = ["28", "30", "32", "34", "36"] as const;
+export const WAIST_SIZES = ["W28", "W30", "W32", "W34", "W36"] as const;
+export const RU_SIZES = ["46", "48", "50", "52", "54"] as const;
+export const SHOE_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44"] as const;

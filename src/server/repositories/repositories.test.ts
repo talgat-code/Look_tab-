@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { categories, collections, products, stores } from "@/data/mock";
+import { categories, collections, colors, products, stores } from "@/data/mock";
+import { SIZE_SYSTEMS } from "@/lib/sizes";
 import { isPurchasable, getInStockSizes, hasLastSize, getDiscountPercent } from "@/lib/product";
 import {
   categoryRepository,
@@ -12,7 +13,26 @@ describe("целостность моков", () => {
   it("содержит заявленный объём данных", () => {
     expect(stores).toHaveLength(3);
     expect(collections).toHaveLength(8);
-    expect(products).toHaveLength(24);
+    expect(products).toHaveLength(26);
+  });
+
+  it("цвета вариантов есть в справочнике, slug — латиница", () => {
+    const known = new Set(colors.map((color) => color.slug));
+    for (const color of colors) expect(color.slug).toMatch(/^[a-z-]+$/);
+    for (const product of products) {
+      for (const variant of product.variants)
+        expect(known.has(variant.color), product.id).toBe(true);
+    }
+  });
+
+  it("размеры товаров принадлежат одной из сеток, у категорий указана сетка", () => {
+    const all = new Set(Object.values(SIZE_SYSTEMS).flat());
+    for (const category of categories)
+      expect(Object.keys(SIZE_SYSTEMS)).toContain(category.sizeSystem);
+    for (const product of products) {
+      for (const variant of product.variants) expect(all.has(variant.size), product.id).toBe(true);
+      expect(["women", "men", "unisex"]).toContain(product.gender);
+    }
   });
 
   it("все магазины — в Алматы, у каждого заполнены контакты", () => {
@@ -128,7 +148,10 @@ describe("productRepository на моках", () => {
 
   it("отдаёт фасеты для фильтров", async () => {
     const facets = await productRepository.getFacets({ city: "almaty" });
-    expect(facets.sizes).toContain("L");
+    const sizes = facets.sizes.flatMap((group) => group.options.map((option) => option.value));
+    expect(sizes).toContain("L");
+    expect(sizes).toContain("W32");
+    expect(facets.colors.length).toBeGreaterThan(5);
     expect(facets.priceMin).toBeLessThan(facets.priceMax ?? 0);
   });
 });

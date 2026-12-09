@@ -1,7 +1,10 @@
+import type { Gender } from "./catalog-dictionaries";
+
 export type ProductStatus = "active" | "sold_out" | "hidden";
 
 export interface ProductVariant {
   size: string;
+  /** Color.slug из справочника цветов. */
   color: string;
   inStock: boolean;
 }
@@ -22,6 +25,7 @@ export interface Product {
   description: string;
   /** Category.slug */
   category: string;
+  gender: Gender;
   /** StyleCollection.slug[] */
   styles: string[];
   /** Текущая цена в тенге, целое число. */

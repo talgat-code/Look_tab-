@@ -4,5 +4,6 @@
  */
 export { categories } from "./categories";
 export { collections } from "./collections";
+export { colors } from "./colors";
 export { products } from "./products";
 export { stores } from "./stores";

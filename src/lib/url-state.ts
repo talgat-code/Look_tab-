@@ -1,6 +1,7 @@
-import type { ProductQuery, ProductSort } from "@/types";
+import type { GenderFilter, ProductQuery, ProductSort } from "@/types";
 
 const SORTS: readonly ProductSort[] = ["newest", "price_asc", "price_desc", "discount"];
+const GENDERS: readonly GenderFilter[] = ["women", "men"];
 
 type RawParams = URLSearchParams | Record<string, string | string[] | undefined>;
 
@@ -38,12 +39,16 @@ const readFlag = (params: RawParams, key: string): true | undefined =>
 export function parseProductQuery(params: RawParams): ProductQuery {
   const text = readOne(params, "q")?.trim();
   const sort = readOne(params, "sort");
+  const gender = readOne(params, "gender");
   const query: ProductQuery = {
     text: text || undefined,
     city: readOne(params, "city") || undefined,
     sizes: readList(params, "size"),
     styles: readList(params, "style"),
     category: readOne(params, "category") || undefined,
+    gender: GENDERS.includes(gender as GenderFilter) ? (gender as GenderFilter) : undefined,
+    colors: readList(params, "color"),
+    stores: readList(params, "store"),
     priceMin: readInt(params, "priceMin", 0),
     priceMax: readInt(params, "priceMax", 0),
     onlyDiscounted: readFlag(params, "sale"),
@@ -66,6 +71,9 @@ export function toSearchParams(query: ProductQuery): URLSearchParams {
   if (query.sizes?.length) params.set("size", query.sizes.join(","));
   if (query.styles?.length) params.set("style", query.styles.join(","));
   if (query.category) params.set("category", query.category);
+  if (query.gender) params.set("gender", query.gender);
+  if (query.colors?.length) params.set("color", query.colors.join(","));
+  if (query.stores?.length) params.set("store", query.stores.join(","));
   if (query.priceMin !== undefined) params.set("priceMin", String(query.priceMin));
   if (query.priceMax !== undefined) params.set("priceMax", String(query.priceMax));
   if (query.onlyDiscounted) params.set("sale", "1");

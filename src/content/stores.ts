@@ -29,7 +29,7 @@ export const storePage = {
   call: "Позвонить",
   instagram: "Instagram",
   itemsTitle: "Вещи в наличии",
-  itemsCount: (count: number) => `Найдено: ${count}`,
+  itemsCount: (count: number) => `Всего: ${count}`,
   empty: {
     title: "Сейчас в наличии ничего нет",
     text: "Магазин обновит каталог — вещи появятся здесь.",

@@ -1,3 +1,5 @@
+import type { GenderFilter } from "./catalog-dictionaries";
+
 export type ProductSort = "newest" | "price_asc" | "price_desc" | "discount";
 
 export interface ProductQuery {
@@ -12,6 +14,13 @@ export interface ProductQuery {
   /** StyleCollection.slug; подходит товар хотя бы из одной подборки. */
   styles?: string[];
   category?: string;
+  /** Женщинам / мужчинам; унисекс подходит к обоим. */
+  gender?: GenderFilter;
+  /** Color.slug; подходит товар, у которого в наличии хотя бы один из цветов. */
+  colors?: string[];
+  /** Store.slug; подходит товар хотя бы одного из магазинов. */
+  stores?: string[];
+  /** Внутренний фильтр по id магазина (страница магазина и т. п.), в адрес не попадает. */
   storeId?: string;
   onlyDiscounted?: boolean;
   /** Только товары, где осталась одна доступная размерная позиция. */

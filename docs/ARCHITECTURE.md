@@ -107,7 +107,7 @@ LeadForm (клиент, маска, zod) ──POST /api/leads──▶ processL
 - `ProductRepository` (методы ниже);
 - `StoreRepository`, `CollectionRepository`, `CategoryRepository`.
 
-Методы: `list(query)`, `getBySlug(slug, {includeUnavailable})`, `listByIds(ids, {includeUnavailable})`, `listSimilar(id, limit)`, `countByStyle(scope)`, `getFacets(scope)`. Фото подставляются по соглашению `public/images/products/<slug>/N.jpg` (`server/product-images.ts`). Все методы **асинхронные**, даже у моков. Каталог (`list`) всегда отдаёт только доступные товары: `status = active` и хотя бы один размер в наличии. Поиск, фильтры, сортировка и пагинация описаны типом `ProductQuery` (`src/types/query.ts`).
+Методы: `list(query)`, `getBySlug(slug, {includeUnavailable})`, `listByIds(ids, {includeUnavailable})`, `listSimilar(id, limit)`, `countByStore(scope)`, `countByStyle(scope)`, `getFacets(query, priceRanges)` (значения фильтров со счётчиками «без себя»: пол, категория, размеры по сеткам, цвета, стили, магазины, флажки, ценовые диапазоны). Справочник цветов — `ColorRepository`. Фото подставляются по соглашению `public/images/products/<slug>/N.jpg` (`server/product-images.ts`). Все методы **асинхронные**, даже у моков. Каталог (`list`) всегда отдаёт только доступные товары: `status = active` и хотя бы один размер в наличии. Поиск, фильтры, сортировка и пагинация описаны типом `ProductQuery` (`src/types/query.ts`).
 
 Единственная точка подключения источника данных — `src/server/repositories/index.ts`.
 

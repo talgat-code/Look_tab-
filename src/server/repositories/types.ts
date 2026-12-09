@@ -1,7 +1,10 @@
 import type {
+  CatalogFacets,
   Category,
+  Color,
   Paginated,
   ProductQuery,
+  PriceRange,
   ProductWithStore,
   Store,
   StyleCollection,
@@ -15,13 +18,7 @@ import type {
  * Все методы асинхронные, даже у моков: так вызывающий код не меняется при смене источника.
  */
 
-export interface CatalogFacets {
-  /** Размеры, реально имеющиеся в наличии, по порядку. */
-  sizes: string[];
-  /** Границы цены среди доступных товаров; null, если товаров нет. */
-  priceMin: number | null;
-  priceMax: number | null;
-}
+export type { CatalogFacets, FacetOption, PriceRange, SizeFacetGroup } from "@/types";
 
 export interface FacetsScope {
   /** Считать только товары магазинов этого города. */
@@ -56,7 +53,8 @@ export interface ProductRepository {
   countByStore(scope?: FacetsScope): Promise<Record<string, number>>;
   /** Сколько доступных товаров в каждой подборке (по slug); подборки без товаров дают 0. */
   countByStyle(scope?: FacetsScope): Promise<Record<string, number>>;
-  getFacets(scope?: FacetsScope): Promise<CatalogFacets>;
+  /** Значения фильтров со счётчиками для текущего запроса (page и sort игнорируются). */
+  getFacets(query?: ProductQuery, priceRanges?: readonly PriceRange[]): Promise<CatalogFacets>;
 }
 
 export interface StoreRepository {
@@ -68,6 +66,10 @@ export interface StoreRepository {
 export interface CollectionRepository {
   list(): Promise<StyleCollection[]>;
   getBySlug(slug: string): Promise<StyleCollection | null>;
+}
+
+export interface ColorRepository {
+  list(): Promise<Color[]>;
 }
 
 export interface CategoryRepository {

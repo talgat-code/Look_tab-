@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FilterPanel, type FilterValue } from "@/components/catalog/FilterPanel";
+import {
+  FilterPanel,
+  type FilterValue,
+  type PriceRangeChoice,
+} from "@/components/catalog/FilterPanel";
 import { SizePicker } from "@/components/catalog/SizePicker";
 import {
   Accordion,
@@ -17,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { Textarea } from "@/components/ui/Textarea";
 import { cities } from "@/config/site";
 import { ru } from "@/content/ru";
+import type { CatalogFacets } from "@/types";
 
 const t = ru.design;
 
@@ -100,11 +105,11 @@ export function DialogDemo() {
 }
 
 export function FilterDemo({
-  styleOptions,
-  sizeOptions,
+  facets,
+  priceRanges,
 }: {
-  styleOptions: readonly { slug: string; title: string }[];
-  sizeOptions: readonly string[];
+  facets: CatalogFacets;
+  priceRanges: readonly PriceRangeChoice[];
 }) {
   const [value, setValue] = useState<FilterValue>({ sizes: ["L"], priceMax: 18000 });
 
@@ -114,8 +119,8 @@ export function FilterDemo({
         idPrefix="design"
         value={value}
         onChange={setValue}
-        styleOptions={styleOptions}
-        sizeOptions={sizeOptions}
+        facets={facets}
+        priceRanges={priceRanges}
         cities={cities}
         defaultCity="almaty"
       />

@@ -43,7 +43,9 @@ export function Chip({
         selected,
         mono,
         className: cn(
-          "disabled:border-line disabled:bg-paper-deep disabled:text-muted disabled:line-through disabled:hover:border-line",
+          "disabled:cursor-not-allowed disabled:border-line disabled:bg-paper-deep disabled:text-muted disabled:hover:border-line",
+          // Зачёркнут только недоступный размер; пустая категория или стиль просто бледные.
+          mono && "disabled:line-through",
           className,
         ),
       })}

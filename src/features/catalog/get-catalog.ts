@@ -1,7 +1,8 @@
 import { siteConfig } from "@/config/site";
 import { parseProductQuery } from "@/lib/url-state";
 import { productRepository } from "@/server/repositories";
-import type { Paginated, ProductQuery, ProductWithStore } from "@/types";
+import type { CatalogFacets, Paginated, ProductQuery, ProductWithStore } from "@/types";
+import { PRICE_RANGES } from "./price-ranges";
 
 export const CATALOG_PAGE_SIZE = 12;
 
@@ -48,8 +49,29 @@ export async function getCatalog(
   return getCatalogFor(parseProductQuery(searchParams), overrides);
 }
 
-/** Сколько вещей подходит под условия: для кнопки «Показать N» в мобильных фильтрах. */
-export async function countCatalog(searchParams: RawParams): Promise<number> {
-  const query = withCatalogDefaults(parseProductQuery(searchParams), { page: 1, pageSize: 1 });
-  return (await productRepository.list(query)).total;
+/** Значения фильтров со счётчиками для условий страницы (город по умолчанию подставляется). */
+export async function getCatalogFacets(
+  urlQuery: ProductQuery,
+  overrides: Partial<ProductQuery> = {},
+): Promise<CatalogFacets> {
+  return productRepository.getFacets(withCatalogDefaults(urlQuery, overrides), PRICE_RANGES);
+}
+
+export interface CatalogCount {
+  total: number;
+  facets: CatalogFacets;
+}
+
+/**
+ * Сколько вещей подходит под условия и счётчики фильтров для них: для мобильной шторки,
+ * где выбор копится в черновике. `store` в параметрах — фиксированный магазин страницы.
+ */
+export async function countCatalog(searchParams: RawParams): Promise<CatalogCount> {
+  const urlQuery = parseProductQuery(searchParams);
+  const query = withCatalogDefaults(urlQuery, { page: 1, pageSize: 1 });
+  const [list, facets] = await Promise.all([
+    productRepository.list(query),
+    getCatalogFacets(urlQuery),
+  ]);
+  return { total: list.total, facets };
 }

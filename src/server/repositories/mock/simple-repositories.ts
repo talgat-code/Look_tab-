@@ -1,5 +1,10 @@
-import type { Category, Store, StyleCollection } from "@/types";
-import type { CategoryRepository, CollectionRepository, StoreRepository } from "../types";
+import type { Category, Color, Store, StyleCollection } from "@/types";
+import type {
+  CategoryRepository,
+  CollectionRepository,
+  ColorRepository,
+  StoreRepository,
+} from "../types";
 
 export function createMockStoreRepository(stores: readonly Store[]): StoreRepository {
   return {
@@ -35,6 +40,14 @@ export function createMockCategoryRepository(categories: readonly Category[]): C
     },
     async getBySlug(slug) {
       return categories.find((category) => category.slug === slug) ?? null;
+    },
+  };
+}
+
+export function createMockColorRepository(colors: readonly Color[]): ColorRepository {
+  return {
+    async list() {
+      return [...colors];
     },
   };
 }

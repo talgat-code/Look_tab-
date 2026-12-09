@@ -27,9 +27,15 @@ describe("parseProductQuery", () => {
     });
   });
 
+  it("разбирает пол, цвета и магазины", () => {
+    expect(
+      parseProductQuery(new URLSearchParams("gender=women&color=black,beige&store=step-bright")),
+    ).toEqual({ gender: "women", colors: ["black", "beige"], stores: ["step-bright"] });
+  });
+
   it("отбрасывает некорректные значения вместо ошибки", () => {
     const params = new URLSearchParams(
-      "priceMin=abc&priceMax=-5&page=0&sort=hack&sale=yes&size=,,",
+      "priceMin=abc&priceMax=-5&page=0&sort=hack&sale=yes&size=,,&gender=unisex&color=",
     );
     expect(parseProductQuery(params)).toEqual({});
   });
@@ -53,6 +59,10 @@ describe("toSearchParams", () => {
       text: "джинсы",
       sizes: ["30", "32"],
       styles: ["streetwear"],
+      category: "jeans",
+      gender: "men",
+      colors: ["indigo"],
+      stores: ["step-bright", "gold-black"],
       priceMax: 20000,
       onlyDiscounted: true,
       onlyLastSize: true,

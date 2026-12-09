@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ru } from "@/content/ru";
 import { buildAvailabilityLink } from "@/features/stores/contact-links";
 import { cn } from "@/lib/cn";
-import { colorHex, isLightColor } from "@/lib/colors";
+import { isLightColor } from "@/lib/colors";
 import { formatPrice } from "@/lib/format-price";
 import { getAllSizes } from "@/lib/product";
 import type { ProductWithStore } from "@/types";
@@ -32,7 +32,8 @@ interface ProductPurchaseProps {
  */
 export function ProductPurchase({ product, url }: ProductPurchaseProps) {
   const colorGroup = useId();
-  const colors = [...new Set(product.variants.map((variant) => variant.color))];
+  const colors = product.colors.map((option) => option.slug);
+  const colorBySlug = new Map(product.colors.map((option) => [option.slug, option]));
   const colorHasStock = (color: string) =>
     product.variants.some((variant) => variant.color === color && variant.inStock);
 
@@ -51,7 +52,7 @@ export function ProductPurchase({ product, url }: ProductPurchaseProps) {
 
   const link = buildAvailabilityLink(product.store, product, {
     size: selectedSize,
-    color: colors.length > 1 ? color : undefined,
+    color: colors.length > 1 ? colorBySlug.get(color)?.title : undefined,
     url,
   });
   const isWhatsapp = link.kind === "whatsapp";
@@ -60,11 +61,13 @@ export function ProductPurchase({ product, url }: ProductPurchaseProps) {
     <div className="flex flex-col gap-5">
       {colors.length > 0 && (
         <fieldset>
-          <legend className="mb-2 text-base font-semibold">{t.colorLabel(color)}</legend>
+          <legend className="mb-2 text-base font-semibold">
+            {t.colorLabel(colorBySlug.get(color)?.title ?? "")}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {colors.map((option) => {
               const id = `${colorGroup}-${option}`;
-              const hex = colorHex(option);
+              const { title, hex } = colorBySlug.get(option)!;
               const inStock = colorHasStock(option);
               return (
                 <div key={option} className="relative">
@@ -80,7 +83,7 @@ export function ProductPurchase({ product, url }: ProductPurchaseProps) {
                   />
                   <label
                     htmlFor={id}
-                    title={option}
+                    title={title}
                     className={cn(
                       "flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-transparent transition-colors",
                       "peer-checked:border-brand hover:border-line-strong",
@@ -97,7 +100,7 @@ export function ProductPurchase({ product, url }: ProductPurchaseProps) {
                       style={{ backgroundColor: hex }}
                     />
                     <span className="sr-only">
-                      {option}
+                      {title}
                       {!inStock && ` — ${t.colorSoldOut}`}
                     </span>
                   </label>

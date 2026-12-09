@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { AtSign, Clock, MapPin, MessageCircle, Phone, Shirt } from "lucide-react";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
@@ -11,19 +10,24 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { routes } from "@/config/navigation";
 import { indexCatalogPages } from "@/config/site";
 import { ru } from "@/content/ru";
-import { FavoriteButton } from "@/features/favorites/FavoriteButton";
+import { catalogHref } from "@/features/catalog/active-filters";
+import { CatalogBrowser } from "@/features/catalog/CatalogBrowser";
+import { normalizeSearchText } from "@/features/catalog/normalize-search";
 import {
   build2GisLink,
   buildInstagramLink,
   buildPhoneLink,
   buildWhatsAppLink,
 } from "@/features/stores/contact-links";
+import { parseProductQuery } from "@/lib/url-state";
 import { productRepository, storeRepository } from "@/server/repositories";
 
 const t = ru.storePage;
-const PAGE_SIZE = 48;
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -39,17 +43,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-export default async function StorePage({ params }: Props) {
+export default async function StorePage({ params, searchParams }: Props) {
   // «Обновлено вчера» на карточках считается от текущего момента.
   await connection();
   const { slug } = await params;
   const store = await storeRepository.getBySlug(slug);
   if (!store) notFound();
 
-  const products = await productRepository.list({ storeId: store.id, pageSize: PAGE_SIZE });
+  const basePath = routes.store(store.slug);
+  // Фильтры страницы магазина — те же, что в каталоге; магазин подставляется сам.
+  const { stores: _ignored, ...parsed } = parseProductQuery(await searchParams);
+  void _ignored;
+  const normalized = normalizeSearchText(parsed);
+  if (normalized.changed) redirect(catalogHref(normalized.query, basePath));
+  const urlQuery = normalized.query;
+  const fixed = { stores: [store.slug] };
+
+  const { total: storeTotal } = await productRepository.list({ ...fixed, pageSize: 1 });
   const instagram = buildInstagramLink(store);
   const hasWhatsapp = store.whatsapp.replace(/\D/g, "").length > 0;
-  const now = new Date();
 
   return (
     <Container className="pt-4 pb-section md:pt-6">
@@ -145,9 +157,9 @@ export default async function StorePage({ params }: Props) {
           <h2 id="items-title" className="font-display text-display-md">
             {t.itemsTitle}
           </h2>
-          <p className="text-sm text-muted figures">{t.itemsCount(products.total)}</p>
+          <p className="text-sm text-muted figures">{t.itemsCount(storeTotal)}</p>
         </div>
-        {products.items.length === 0 ? (
+        {storeTotal === 0 ? (
           <EmptyState
             icon={<Shirt aria-hidden />}
             title={t.empty.title}
@@ -160,13 +172,12 @@ export default async function StorePage({ params }: Props) {
             }
           />
         ) : (
-          <ProductGrid
-            products={products.items}
-            now={now}
-            getHref={(product) => routes.product(product.slug)}
-            renderAction={(product) => (
-              <FavoriteButton productId={product.id} title={product.title} />
-            )}
+          <CatalogBrowser
+            urlQuery={urlQuery}
+            basePath={basePath}
+            fixed={fixed}
+            hideStores
+            headingLevel={3}
           />
         )}
       </section>

@@ -11,27 +11,52 @@ import { Select } from "@/components/ui/Select";
 import { ru } from "@/content/ru";
 import { plural } from "@/lib/plural";
 import { parseProductQuery, toSearchParams } from "@/lib/url-state";
-import type { City, ProductQuery, ProductSort } from "@/types";
+import type { CatalogFacets, City, ProductQuery, ProductSort } from "@/types";
 import { catalogHref, countPanelFilters } from "./active-filters";
+import { priceRangeOptions } from "./price-ranges";
 
 const t = ru.catalogPage;
 
-interface FilterOptions {
-  styleOptions: readonly { slug: string; title: string }[];
-  sizeOptions: readonly string[];
+export interface FilterOptions {
+  /** Счётчики фильтров для текущего адреса (сервер). */
+  facets: CatalogFacets;
   cities: readonly City[];
   defaultCity: string;
+  /** Страница, адрес которой меняют фильтры: каталог или страница магазина. */
+  basePath?: string;
+  /**
+   * Условия, которые страница добавляет сама и которых нет в адресе (магазин на странице
+   * магазина). Нужны только для подсчёта в шторке.
+   */
+  fixed?: ProductQuery;
+  /** Скрыть выбор магазина (страница одного магазина). */
+  hideStores?: boolean;
 }
 
 const PANEL_KEYS = [
   "city",
+  "gender",
+  "category",
   "styles",
   "sizes",
+  "colors",
+  "stores",
   "priceMin",
   "priceMax",
   "onlyDiscounted",
   "onlyLastSize",
+  "onlyNew",
 ] as const satisfies readonly (keyof ProductQuery)[];
+
+function panelProps({ facets, cities, defaultCity, hideStores }: FilterOptions) {
+  return {
+    facets,
+    cities,
+    defaultCity,
+    hideStores,
+    priceRanges: priceRangeOptions(facets.priceRanges),
+  };
+}
 
 /** Условия из адреса страницы. Единственный источник истины для каталога. */
 function useUrlQuery(): ProductQuery {
@@ -51,6 +76,7 @@ const withoutPanel = (query: ProductQuery): ProductQuery => {
 
 /** Боковая панель (десктоп): каждое изменение сразу меняет адрес, результаты обновляет сервер. */
 export function CatalogSidebar(options: FilterOptions) {
+  const basePath = options.basePath;
   const router = useRouter();
   const query = useUrlQuery();
   const [pending, startTransition] = useTransition();
@@ -61,7 +87,7 @@ export function CatalogSidebar(options: FilterOptions) {
   const apply = (next: FilterValue) =>
     startTransition(() => {
       setShown(next);
-      router.push(catalogHref({ ...withoutPanel(query), ...next }), { scroll: false });
+      router.push(catalogHref({ ...withoutPanel(query), ...next }, basePath), { scroll: false });
     });
 
   return (
@@ -77,13 +103,19 @@ export function CatalogSidebar(options: FilterOptions) {
           {t.filtersReset}
         </Button>
       </div>
-      <FilterPanel {...options} idPrefix="side" value={shown} onChange={apply} priceMode="commit" />
+      <FilterPanel
+        {...panelProps(options)}
+        idPrefix="side"
+        value={shown}
+        onChange={apply}
+        priceMode="commit"
+      />
     </aside>
   );
 }
 
 /** Сортировка. Меняет адрес и возвращает на первую страницу. */
-export function SortSelect() {
+export function SortSelect({ basePath }: { basePath?: string }) {
   const router = useRouter();
   const query = useUrlQuery();
   const [, startTransition] = useTransition();
@@ -99,9 +131,10 @@ export function SortSelect() {
         const next = event.target.value as ProductSort;
         startTransition(() => {
           setSort(next);
-          router.push(catalogHref({ ...query, sort: next === "newest" ? undefined : next }), {
-            scroll: false,
-          });
+          router.push(
+            catalogHref({ ...query, sort: next === "newest" ? undefined : next }, basePath),
+            { scroll: false },
+          );
         });
       }}
     >
@@ -124,9 +157,18 @@ export function CatalogFilterSheet(options: FilterOptions) {
   const query = useUrlQuery();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterValue>({});
-  const [counted, setCounted] = useState<{ key: string; total: number } | null>(null);
+  const [counted, setCounted] = useState<{
+    key: string;
+    total: number;
+    facets: CatalogFacets;
+  } | null>(null);
 
-  const countKey = toSearchParams({ ...withoutPanel(query), ...draft, page: undefined }).toString();
+  const countKey = toSearchParams({
+    ...withoutPanel(query),
+    ...draft,
+    ...options.fixed,
+    page: undefined,
+  }).toString();
 
   useEffect(() => {
     if (!open) return;
@@ -137,8 +179,8 @@ export function CatalogFilterSheet(options: FilterOptions) {
           signal: controller.signal,
         });
         if (!response.ok) return;
-        const body = (await response.json()) as { total: number };
-        setCounted({ key: countKey, total: body.total });
+        const body = (await response.json()) as { total: number; facets: CatalogFacets };
+        setCounted({ key: countKey, total: body.total, facets: body.facets });
       } catch {
         // Запрос отменён или сети нет: кнопка остаётся без числа, адрес всё равно применится.
       }
@@ -150,6 +192,8 @@ export function CatalogFilterSheet(options: FilterOptions) {
   }, [open, countKey]);
 
   const total = counted?.key === countKey ? counted.total : null;
+  // Счётчики черновика: последние полученные (даже если чуть устарели), иначе — для адреса.
+  const draftFacets = counted?.facets ?? options.facets;
   const activeCount = countPanelFilters(query);
 
   const applyLabel =
@@ -201,7 +245,7 @@ export function CatalogFilterSheet(options: FilterOptions) {
 
           <div className="flex-1 overflow-y-auto px-gutter py-6">
             <FilterPanel
-              {...options}
+              {...panelProps({ ...options, facets: draftFacets })}
               idPrefix="sheet"
               value={draft}
               onChange={setDraft}
@@ -224,7 +268,9 @@ export function CatalogFilterSheet(options: FilterOptions) {
             <Button
               className="flex-1"
               onClick={() => {
-                router.push(catalogHref({ ...withoutPanel(query), ...draft }), { scroll: false });
+                router.push(catalogHref({ ...withoutPanel(query), ...draft }, options.basePath), {
+                  scroll: false,
+                });
                 setOpen(false);
               }}
             >

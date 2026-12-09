@@ -1,5 +1,6 @@
 import type { Product, ProductVariant } from "@/types";
 import { daysBetween } from "./format-date";
+import { compareSizes } from "./sizes";
 
 /** Сколько дней товар считается новинкой. */
 export const NEW_PRODUCT_DAYS = 14;
@@ -7,20 +8,7 @@ export const NEW_PRODUCT_DAYS = 14;
 /** Сколько дней данные магазина считаются свежими; дольше — просим уточнить наличие. */
 export const STALE_AFTER_DAYS = 14;
 
-/** Порядок буквенных размеров; числовые (талия) идут по возрастанию после них. */
-const LETTER_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-
-export function compareSizes(a: string, b: string): number {
-  const ia = LETTER_ORDER.indexOf(a);
-  const ib = LETTER_ORDER.indexOf(b);
-  if (ia !== -1 && ib !== -1) return ia - ib;
-  if (ia !== -1) return -1;
-  if (ib !== -1) return 1;
-  const na = Number(a);
-  const nb = Number(b);
-  if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
-  return a.localeCompare(b, "ru");
-}
+export { compareSizes } from "./sizes";
 
 export function getInStockVariants(product: Pick<Product, "variants">): ProductVariant[] {
   return product.variants.filter((variant) => variant.inStock);

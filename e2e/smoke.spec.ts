@@ -77,6 +77,53 @@ test.describe("главный сценарий покупателя", () => {
     await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
   });
 
+  test("чип «Женщинам» на главной включает фильтр пола, счётчики фильтров видны", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "боковая панель только на десктопе");
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Быстрый выбор" })
+      .getByRole("link", { name: "Женщинам" })
+      .click();
+    await expect(page).toHaveURL(/gender=women/);
+    await expect(page.getByRole("link", { name: /Убрать фильтр: Женщинам/ })).toBeVisible();
+    const filters = page.getByRole("complementary", { name: "Фильтры" });
+    // Категория со счётчиком: «Платья, N вещей».
+    await filters.getByRole("button", { name: /^Платья, \d+/ }).click();
+    await expect(page).toHaveURL(/category=dresses/);
+    await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
+  });
+
+  test("«Мой размер» запоминается и включается одним нажатием", async ({ page }) => {
+    await page.goto("/catalog");
+    await page.getByRole("button", { name: "Мой размер" }).click();
+    const dialog = page.getByRole("dialog", { name: "Мой размер" });
+    await dialog.getByRole("button", { name: "M", exact: true }).click();
+    await dialog.getByRole("button", { name: "Сохранить и показать" }).click();
+    await expect(page).toHaveURL(/size=M/);
+
+    // Сохранено на устройстве: на чистом каталоге чип подписан размером и включается сразу.
+    await page.goto("/catalog");
+    const chip = page.getByRole("button", { name: "Мой размер: M" });
+    await expect(chip).toHaveAttribute("aria-pressed", "false");
+    await chip.click();
+    await expect(page).toHaveURL(/size=M/);
+    await expect(page.getByRole("button", { name: "Мой размер: M" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("на странице магазина работают те же фильтры", async ({ page }) => {
+    await page.goto("/stores/step-bright?sale=1");
+    await expect(page.getByRole("heading", { level: 1, name: "Step Bright" })).toBeVisible();
+    await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
+    await page.getByRole("link", { name: /Убрать фильтр: Со скидкой/ }).click();
+    await expect(page).toHaveURL(/\/stores\/step-bright$/);
+  });
+
   test("магазины: список → страница магазина с вещами и ссылкой в 2ГИС", async ({ page }) => {
     await page.goto("/stores");
     await expect(page.getByRole("heading", { level: 1, name: "Магазины" })).toBeVisible();

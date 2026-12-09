@@ -34,9 +34,9 @@ const stores: Store[] = [
   },
 ];
 const categories: Category[] = [
-  { slug: "hoodies", title: "Худи и свитшоты" },
-  { slug: "pants", title: "Брюки и джинсы" },
-  { slug: "tshirts", title: "Футболки" },
+  { slug: "hoodies", title: "Худи и свитшоты", sizeSystem: "letter" },
+  { slug: "pants", title: "Брюки и джинсы", sizeSystem: "jeans" },
+  { slug: "tshirts", title: "Футболки", sizeSystem: "letter" },
 ];
 const collections: StyleCollection[] = [
   { slug: "streetwear", title: "Streetwear", description: "" },
@@ -51,6 +51,7 @@ function product(id: string, overrides: Partial<Product> = {}): Product {
     title: `Товар ${id}`,
     description: "",
     category: "hoodies",
+    gender: "unisex",
     styles: ["streetwear"],
     price: 10000,
     currency: "KZT",
@@ -279,28 +280,158 @@ describe("listByIds и getFacets", () => {
     expect(result.map((item) => item.id)).toEqual(["c", "a"]);
   });
 
+  const flatSizes = (facets: Awaited<ReturnType<typeof r.getFacets>>) =>
+    facets.sizes.flatMap((group) => group.options.map((option) => option.value));
+
   it("getFacets считает размеры и цены только по доступным товарам", async () => {
-    expect(await r.getFacets()).toEqual({
-      sizes: ["M", "L", "XL"],
-      priceMin: 5000,
-      priceMax: 15000,
-    });
+    const facets = await r.getFacets();
+    expect(flatSizes(facets)).toEqual(["M", "L", "XL"]);
+    expect(facets.priceMin).toBe(5000);
+    expect(facets.priceMax).toBe(15000);
   });
 
   it("getFacets учитывает город", async () => {
-    expect(await r.getFacets({ city: "astana" })).toEqual({
-      sizes: ["XL"],
-      priceMin: 15000,
-      priceMax: 15000,
-    });
+    const facets = await r.getFacets({ city: "astana" });
+    expect(flatSizes(facets)).toEqual(["XL"]);
+    expect([facets.priceMin, facets.priceMax]).toEqual([15000, 15000]);
   });
 
   it("getFacets для пустой выборки возвращает null-границы", async () => {
-    expect(await r.getFacets({ city: "nowhere" })).toEqual({
-      sizes: [],
-      priceMin: null,
-      priceMax: null,
+    const facets = await r.getFacets({ city: "nowhere" });
+    expect(facets.sizes).toEqual([]);
+    expect(facets.priceMin).toBeNull();
+    expect(facets.priceMax).toBeNull();
+  });
+});
+
+describe("getFacets: счётчики", () => {
+  const r = createMockProductRepository({
+    stores,
+    categories,
+    collections,
+    colors: [
+      { slug: "black", title: "чёрный", hex: "#111111" },
+      { slug: "white", title: "белый", hex: "#ffffff" },
+    ],
+    now: () => NOW,
+    products: [
+      product("w1", {
+        gender: "women",
+        category: "tshirts",
+        price: 8000,
+        oldPrice: 10000,
+        variants: [{ size: "S", color: "white", inStock: true }],
+      }),
+      product("m1", {
+        gender: "men",
+        category: "pants",
+        price: 25000,
+        variants: [
+          { size: "W30", color: "black", inStock: true },
+          { size: "W32", color: "black", inStock: true },
+        ],
+      }),
+      product("u1", {
+        gender: "unisex",
+        price: 15000,
+        variants: [
+          { size: "M", color: "black", inStock: true },
+          { size: "L", color: "white", inStock: false },
+        ],
+      }),
+    ],
+  });
+
+  const count = (options: { value: string; count: number }[], value: string) =>
+    options.find((option) => option.value === value)?.count;
+
+  it("унисекс считается и женщинам, и мужчинам", async () => {
+    const facets = await r.getFacets();
+    expect(count(facets.genders, "women")).toBe(2);
+    expect(count(facets.genders, "men")).toBe(2);
+  });
+
+  it("счётчик измерения не учитывает собственный выбор, но учитывает остальные", async () => {
+    const facets = await r.getFacets({ gender: "women" });
+    // Пол выбран, но счётчики пола считаются без него.
+    expect(count(facets.genders, "men")).toBe(2);
+    // Категории — уже с учётом пола: брюки только мужские, поэтому 0, но значение видно.
+    expect(count(facets.categories, "pants")).toBe(0);
+    expect(count(facets.categories, "tshirts")).toBe(1);
+    expect(count(facets.categories, "hoodies")).toBe(1);
+  });
+
+  it("размеры сгруппированы по сеткам, распроданный размер не считается", async () => {
+    const facets = await r.getFacets();
+    expect(facets.sizes.map((group) => group.system)).toEqual(["letter", "jeans"]);
+    expect(facets.sizes[0]!.options.map((o) => o.value)).toEqual(["S", "M"]);
+    expect(facets.sizes[1]!.options.map((o) => o.value)).toEqual(["W30", "W32"]);
+  });
+
+  it("неоднозначный размер (46: RU и обувь) попадает в сетку товара", async () => {
+    const rr = createMockProductRepository({
+      stores,
+      categories,
+      collections,
+      now: () => NOW,
+      products: [
+        product("ru", {
+          variants: ["46", "48", "50"].map((size) => ({ size, color: "x", inStock: true })),
+        }),
+      ],
     });
+    const facets = await rr.getFacets();
+    expect(facets.sizes).toEqual([
+      {
+        system: "ru",
+        options: ["46", "48", "50"].map((v) => ({ value: v, label: v, count: 1 })),
+      },
+    ]);
+  });
+
+  it("цвета — в порядке справочника, с подписью и оттенком, только в наличии", async () => {
+    const facets = await r.getFacets();
+    expect(facets.colors).toEqual([
+      { value: "black", label: "чёрный", hex: "#111111", count: 2 },
+      { value: "white", label: "белый", hex: "#ffffff", count: 1 },
+    ]);
+  });
+
+  it("флажки и ценовые диапазоны считаются по остальным условиям", async () => {
+    const facets = await r.getFacets({ gender: "men" }, [{ max: 20000 }, { min: 20000 }]);
+    expect(facets.flags.sale).toBe(0);
+    expect(facets.priceRanges).toEqual([1, 1]);
+  });
+
+  it("выбранное значение без товаров остаётся в списке с нулём", async () => {
+    const facets = await r.getFacets({ colors: ["red"], stores: ["ghost"] });
+    expect(count(facets.colors, "red")).toBe(0);
+    expect(count(facets.stores, "ghost")).toBe(0);
+  });
+
+  it("list: «32» из поиска находит джинсы W32, цвет фильтруется по наличию", async () => {
+    expect(await ids(r.list({ sizes: ["32"] }))).toEqual(["m1"]);
+    expect(await ids(r.list({ colors: ["white"] }))).toEqual(["w1"]);
+    expect((await ids(r.list({ gender: "men" }))).sort()).toEqual(["m1", "u1"]);
+  });
+
+  it("list: фильтр по slug магазина", async () => {
+    expect((await r.list({ stores: ["two"] })).total).toBe(0);
+    expect((await r.list({ stores: ["one"] })).total).toBe(3);
+  });
+
+  it("товар получает цвета из справочника, неизвестный — с нейтральным оттенком", async () => {
+    const [item] = await r.listByIds(["u1"]);
+    expect(item!.colors.map((c) => c.title)).toEqual(["чёрный", "белый"]);
+    const other = createMockProductRepository({
+      stores,
+      categories,
+      collections,
+      now: () => NOW,
+      products: [product("x")],
+    });
+    const [x] = await other.listByIds(["x"]);
+    expect(x!.colors[0]).toMatchObject({ slug: "чёрный", title: "чёрный" });
   });
 });
 

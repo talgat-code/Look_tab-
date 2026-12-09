@@ -20,6 +20,7 @@ import { collectionRepository, productRepository } from "@/server/repositories";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Notice } from "@/components/ui/Notice";
 import { Pagination } from "@/components/ui/Pagination";
+import { PRICE_RANGES, priceRangeOptions } from "@/features/catalog/price-ranges";
 import { FavoriteButton } from "@/features/favorites/FavoriteButton";
 import {
   AccordionDemo,
@@ -75,7 +76,7 @@ export default async function DesignPage() {
   const [{ items: gridItems }, collections, facets] = await Promise.all([
     productRepository.list({ pageSize: 8 }),
     collectionRepository.list(),
-    productRepository.getFacets({ city: siteConfig.defaultCity }),
+    productRepository.getFacets({ city: siteConfig.defaultCity }, PRICE_RANGES),
   ]);
 
   // Три «показательные» карточки: обычная, со скидкой и последним размером, новинка.
@@ -285,7 +286,7 @@ export default async function DesignPage() {
       >
         <ChipsDemo styles={styleOptions.slice(0, 5).map((style) => style.title)} />
         <div className="mt-12">
-          <FilterDemo styleOptions={styleOptions} sizeOptions={facets.sizes} />
+          <FilterDemo facets={facets} priceRanges={priceRangeOptions(facets.priceRanges)} />
         </div>
       </Section>
 
