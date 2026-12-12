@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { routes } from "@/config/navigation";
 import { indexCatalogPages, siteConfig } from "@/config/site";
 import { collectionRepository, productRepository, storeRepository } from "@/server/repositories";
+import { isSupabaseConfigured } from "@/server/supabase/env";
 
 const absolute = (path: string) => `${siteConfig.url}${path}`;
 
@@ -18,6 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absolute(routes.privacy), changeFrequency: "yearly", priority: 0.2 },
   ];
   if (!indexCatalogPages) return entries;
+  // Данные из базы читаются на запросе, а не на сборке.
+  if (isSupabaseConfigured()) await connection();
 
   const [collections, stores, products] = await Promise.all([
     collectionRepository.list(),

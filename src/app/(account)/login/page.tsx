@@ -32,9 +32,11 @@ export default async function LoginPage({ searchParams }: Props) {
     <Container className="flex max-w-md flex-col gap-6 pt-8 pb-section md:pt-section-sm">
       <header>
         <h1 className="font-display text-display-lg text-balance">{t.title}</h1>
-        <p className="mt-3 text-base text-muted">
-          {isProtectedPath(next.split("?")[0]!) ? t.leadStore : t.lead}
-        </p>
+        {configured && (
+          <p className="mt-3 text-base text-muted">
+            {isProtectedPath(next.split("?")[0]!) ? t.leadStore : t.lead}
+          </p>
+        )}
       </header>
       <div className="rounded-lg bg-surface p-5 shadow-card md:p-6">
         {configured ? (

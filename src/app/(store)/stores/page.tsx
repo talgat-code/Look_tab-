@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Store as StoreIcon } from "lucide-react";
 import { StoreCard } from "@/components/catalog/StoreCard";
 import { Container } from "@/components/layout/Container";
@@ -8,6 +9,7 @@ import { indexCatalogPages, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { plural } from "@/lib/plural";
 import { productRepository, storeRepository } from "@/server/repositories";
+import { isSupabaseConfigured } from "@/server/supabase/env";
 
 const t = ru.storesPage;
 
@@ -19,6 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default async function StoresPage() {
+  // С базой список и счётчики живые (и сборка не ходит в сеть); на моках страница статическая.
+  if (isSupabaseConfigured()) await connection();
   const city = siteConfig.defaultCity;
   const [stores, perStore] = await Promise.all([
     storeRepository.list({ city }),

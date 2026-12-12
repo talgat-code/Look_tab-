@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductGrid, ProductGridSkeleton } from "@/components/catalog/ProductGrid";
+import { StatsChart } from "@/components/dashboard/StatsChart";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Section } from "@/components/layout/Section";
@@ -31,6 +32,23 @@ import {
   TabsDemo,
 } from "./_parts/interactive";
 
+/** Пример для витрины: просмотры и переходы за 14 дней. */
+const STATS_SAMPLE: readonly [number, number][] = [
+  [3, 0],
+  [5, 1],
+  [2, 0],
+  [8, 2],
+  [6, 1],
+  [0, 0],
+  [4, 1],
+  [9, 3],
+  [7, 2],
+  [12, 4],
+  [10, 2],
+  [6, 1],
+  [11, 3],
+  [14, 5],
+];
 const t = ru.design;
 
 export const metadata: Metadata = {
@@ -395,6 +413,29 @@ export default async function DesignPage() {
           <Notice tone="error" title={t.feedback.errorTitle}>
             {t.feedback.errorText}
           </Notice>
+        </div>
+      </Section>
+
+      {/* ───────── Статистика кабинета ───────── */}
+      <Section
+        bordered
+        compact
+        id="stats"
+        eyebrow={eyebrow(++section, t.sections.stats)}
+        title={t.sections.stats}
+      >
+        <div className="max-w-md rounded-lg bg-surface p-5 shadow-card">
+          <StatsChart
+            title={t.stats.title}
+            legendViews={t.stats.views}
+            legendContacts={t.stats.contacts}
+            points={STATS_SAMPLE.map(([views, contacts], i) => ({
+              label: String(i + 1),
+              views,
+              contacts,
+              description: t.stats.day(i + 1, views, contacts),
+            }))}
+          />
         </div>
       </Section>
 

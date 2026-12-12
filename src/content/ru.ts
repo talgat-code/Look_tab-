@@ -203,6 +203,7 @@ export const ru = {
       cards: "Карточки товаров",
       layout: "Шапка и подвал",
       feedback: "Уведомления",
+      stats: "Статистика кабинета",
       accordion: "Аккордеон",
       pages: "Хлебные крошки и страницы",
       favorite: "Избранное",
@@ -315,6 +316,13 @@ export const ru = {
       checkboxError: "Нужно согласие на обработку данных",
       textareaLabel: "Сообщение",
       textareaHint: "Необязательно",
+    },
+    stats: {
+      title: "Последние 14 дней",
+      views: "просмотры",
+      contacts: "переходы",
+      day: (n: number, views: number, contacts: number) =>
+        `${n} декабря: просмотров ${views}, переходов ${contacts}`,
     },
     feedback: {
       infoTitle: "Информация",
