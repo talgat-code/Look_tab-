@@ -19,6 +19,8 @@ import {
   buildPhoneLink,
   buildWhatsAppLink,
 } from "@/features/stores/contact-links";
+import { TrackContactClicks } from "@/features/tracking/TrackContactClicks";
+import { TrackView } from "@/features/tracking/TrackView";
 import { parseProductQuery } from "@/lib/url-state";
 import { productRepository, storeRepository } from "@/server/repositories";
 
@@ -120,7 +122,14 @@ export default async function StorePage({ params, searchParams }: Props) {
           </div>
         </dl>
 
-        <div className="mt-4 flex flex-wrap gap-2" aria-label={t.contacts} role="group">
+        <TrackView type="store_view" storeId={store.id} />
+        <TrackContactClicks
+          storeId={store.id}
+          source="store"
+          className="mt-4 flex flex-wrap gap-2"
+          aria-label={t.contacts}
+          role="group"
+        >
           {hasWhatsapp && (
             <ButtonLink
               href={buildWhatsAppLink(store)}
@@ -149,7 +158,7 @@ export default async function StorePage({ params, searchParams }: Props) {
               <span className="sr-only"> ({ru.common.opensInNewTab})</span>
             </ButtonLink>
           )}
-        </div>
+        </TrackContactClicks>
       </section>
 
       <section aria-labelledby="items-title" className="mt-8 md:mt-12">

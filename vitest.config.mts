@@ -6,6 +6,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // server-only бросает ошибку вне react-server; в тестах серверные модули грузятся напрямую.
+      "server-only": fileURLToPath(
+        new URL("./src/server/supabase/testing/server-only.ts", import.meta.url),
+      ),
     },
   },
   test: {

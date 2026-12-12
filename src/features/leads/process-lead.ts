@@ -8,8 +8,8 @@ export const HONEYPOT_FIELD = "website";
 
 export interface LeadDeps {
   rateLimiter: RateLimiter;
-  /** Запись в файл. null — запись выключена. */
-  saveToFile: ((lead: StoredLead) => Promise<void>) | null;
+  /** Основное хранилище: таблица leads в Supabase или файл data/leads.jsonl. null — выключено. */
+  save: ((lead: StoredLead) => Promise<void>) | null;
   /** Уведомление в Telegram. null — не настроено. */
   notify: ((text: string) => Promise<void>) | null;
   /** Принять заявку, но ничего не записывать и не отправлять (тесты, демонстрация). */
@@ -46,7 +46,7 @@ export function formatTelegramText(lead: Lead): string {
  *
  * Порядок: ловушка для ботов → лимит по IP → проверка данных → запись.
  * Ловушка отвечает «успехом», чтобы бот не узнал, что его заметили.
- * Заявка считается принятой, если сохранилась хотя бы одним способом (файл или Telegram):
+ * Заявка считается принятой, если сохранилась хотя бы одним способом (база/файл или Telegram):
  * сбой одного канала не должен терять заявку.
  */
 export async function processLead(raw: unknown, ip: string, deps: LeadDeps): Promise<LeadResult> {
@@ -66,7 +66,7 @@ export async function processLead(raw: unknown, ip: string, deps: LeadDeps): Pro
     return { status: 200, body: { ok: true } };
   }
 
-  const limit = deps.rateLimiter.check(ip);
+  const limit = await deps.rateLimiter.check(ip);
   if (!limit.allowed) {
     return {
       status: 429,
@@ -94,13 +94,13 @@ export async function processLead(raw: unknown, ip: string, deps: LeadDeps): Pro
   };
 
   const outcomes = await Promise.allSettled([
-    deps.saveToFile?.(record) ?? Promise.reject(new Error("skipped")),
+    deps.save?.(record) ?? Promise.reject(new Error("skipped")),
     deps.notify?.(formatTelegramText(lead)) ?? Promise.reject(new Error("skipped")),
   ]);
 
   const [file, telegram] = outcomes;
-  if (deps.saveToFile && file.status === "rejected") {
-    deps.logError(`Не удалось записать заявку в файл: ${errorMessage(file.reason)}`);
+  if (deps.save && file.status === "rejected") {
+    deps.logError(`Не удалось сохранить заявку: ${errorMessage(file.reason)}`);
   }
   if (deps.notify && telegram.status === "rejected") {
     deps.logError(`Не удалось отправить заявку в Telegram: ${errorMessage(telegram.reason)}`);

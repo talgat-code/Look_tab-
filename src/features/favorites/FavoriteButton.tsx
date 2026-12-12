@@ -3,6 +3,7 @@
 import { Heart } from "lucide-react";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
+import { track } from "@/features/tracking/client";
 import { useFavorites } from "./use-favorites";
 
 interface FavoriteButtonProps {
@@ -32,7 +33,10 @@ export function FavoriteButton({
       type="button"
       aria-pressed={active}
       aria-label={active ? ru.favorites.remove(title) : ru.favorites.add(title)}
-      onClick={() => toggle(productId)}
+      onClick={() => {
+        if (!active) track("favorite_add", { productId });
+        toggle(productId);
+      }}
       className={cn(
         "relative z-10 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-surface text-sm font-semibold shadow-card transition-colors",
         withLabel ? "border border-line px-4" : "px-0",

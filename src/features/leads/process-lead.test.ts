@@ -18,7 +18,7 @@ function makeDeps(overrides: Partial<LeadDeps> = {}) {
   const logs: string[] = [];
   const deps: LeadDeps = {
     rateLimiter: createRateLimiter({ limit: 3, windowMs: 60_000, now: () => 0 }),
-    saveToFile: async (lead) => {
+    save: async (lead) => {
       saved.push(lead);
     },
     notify: async (text) => {
@@ -34,7 +34,7 @@ function makeDeps(overrides: Partial<LeadDeps> = {}) {
 }
 
 describe("processLead: успех", () => {
-  it("пишет заявку в файл и уведомляет Telegram", async () => {
+  it("сохраняет заявку и уведомляет Telegram", async () => {
     const { deps, saved, notified } = makeDeps();
     const result = await processLead(valid, "1.1.1.1", deps);
     expect(result).toEqual({ status: 200, body: { ok: true } });
@@ -85,7 +85,7 @@ describe("processLead: успех", () => {
 describe("processLead: отказоустойчивость", () => {
   it("сбой файла не теряет заявку, если ушло в Telegram", async () => {
     const { deps, notified, logs } = makeDeps({
-      saveToFile: async () => {
+      save: async () => {
         throw new Error("EROFS: read-only file system");
       },
     });
@@ -106,7 +106,7 @@ describe("processLead: отказоустойчивость", () => {
 
   it("если не сохранилось нигде — 500, а не ложный успех", async () => {
     const { deps } = makeDeps({
-      saveToFile: async () => {
+      save: async () => {
         throw new Error("disk");
       },
       notify: null,
@@ -118,13 +118,13 @@ describe("processLead: отказоустойчивость", () => {
   });
 
   it("если нет ни одного канала записи — 500", async () => {
-    const { deps } = makeDeps({ saveToFile: null, notify: null });
+    const { deps } = makeDeps({ save: null, notify: null });
     expect((await processLead(valid, "ip", deps)).status).toBe(500);
   });
 
   it("в журнал ошибок не попадают данные заявки", async () => {
     const { deps, logs } = makeDeps({
-      saveToFile: async () => {
+      save: async () => {
         throw new Error("boom");
       },
       notify: null,

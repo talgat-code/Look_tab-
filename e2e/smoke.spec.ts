@@ -37,8 +37,11 @@ test.describe("главный сценарий покупателя", () => {
     await expect(page.getByText(/Найдено: 2/)).toBeVisible();
 
     // 3. Ещё фильтр в боковой панели: «только со скидкой» оставляет одну вещь.
-    await page.getByLabel("Только со скидкой").check();
-    await expect(page).toHaveURL(/sale=1/);
+    // После перенаправления страница может ещё гидратироваться: повторяем клик до смены адреса.
+    await expect(async () => {
+      await page.getByLabel("Только со скидкой").check();
+      await expect(page).toHaveURL(/sale=1/, { timeout: 2000 });
+    }).toPass();
     await expect(page.getByText(/Найдено: 1/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Со скидкой" })).toBeVisible();
 

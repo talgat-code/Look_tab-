@@ -16,6 +16,7 @@ import { routes } from "@/config/navigation";
 import { getCity, indexCatalogPages, isDemoData, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { ProductPurchase } from "@/features/catalog/ProductPurchase";
+import { TrackView } from "@/features/tracking/TrackView";
 import { ProductTopBar } from "@/features/catalog/ProductTopBar";
 import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/features/catalog/product-json-ld";
 import { FavoriteButton } from "@/features/favorites/FavoriteButton";
@@ -154,6 +155,7 @@ export default async function ProductPage({ params }: Props) {
             </Notice>
           )}
 
+          <TrackView type="card_view" productId={product.id} storeId={product.store.id} />
           {available ? (
             <ProductPurchase product={product} url={url} />
           ) : (
