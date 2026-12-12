@@ -5,6 +5,11 @@ export interface RateLimitResult {
 }
 
 export interface RateLimiter {
+  check(key: string): RateLimitResult | Promise<RateLimitResult>;
+}
+
+/** Лимитер в памяти: синхронный ответ (тесты и режим без базы). */
+export interface MemoryRateLimiter extends RateLimiter {
   check(key: string): RateLimitResult;
 }
 
@@ -20,14 +25,14 @@ interface Options {
 /**
  * Скользящее окно в памяти процесса. Годится для одного экземпляра сервера (пилот):
  * при нескольких инстансах лимит у каждого свой, после перезапуска счётчики обнуляются.
- * Этап 6: вынести в общее хранилище (Redis или таблица в БД).
+ * С Supabase используется createDbRateLimiter (таблица rate_limits), этот — запасной.
  */
 export function createRateLimiter({
   limit,
   windowMs,
   now = Date.now,
   maxKeys = 10_000,
-}: Options): RateLimiter {
+}: Options): MemoryRateLimiter {
   const hits = new Map<string, number[]>();
 
   function prune(at: number) {
@@ -63,3 +68,51 @@ export function getClientIp(headers: Pick<Headers, "get">): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
 }
+
+interface RpcLike {
+  call<T>(fn: string, args?: Record<string, unknown>): Promise<T>;
+}
+
+interface DbOptions {
+  /** Пространство ключей: «leads», «otp» и т. п. */
+  scope: string;
+  limit: number;
+  windowMs: number;
+  /** На случай недоступности базы: лимит не должен выключаться совсем. */
+  fallback: RateLimiter;
+  hash?: (value: string) => string;
+  logError?: (message: string) => void;
+}
+
+/**
+ * Общий для всех экземпляров сервера лимит: функция hit_rate_limit в Postgres
+ * (фиксированное окно, атомарный upsert). Вызывается только с секретным ключом.
+ * IP в базу не попадает: ключ — хеш «scope:ip».
+ */
+export function createDbRateLimiter(
+  rpc: RpcLike,
+  { scope, limit, windowMs, fallback, hash = (v) => v, logError = () => {} }: DbOptions,
+): RateLimiter {
+  const windowSeconds = Math.max(Math.round(windowMs / 1000), 1);
+  return {
+    async check(key) {
+      try {
+        const rows = await rpc.call<{ allowed: boolean; retry_after_seconds: number }[]>(
+          "hit_rate_limit",
+          { p_key: `${scope}:${hash(key)}`, p_limit: limit, p_window_seconds: windowSeconds },
+        );
+        const row = Array.isArray(rows) ? rows[0] : rows;
+        if (!row) throw new Error("пустой ответ");
+        return {
+          allowed: row.allowed,
+          retryAfterMs: row.allowed ? 0 : Math.max(row.retry_after_seconds, 1) * 1000,
+        };
+      } catch (error) {
+        logError(`Лимит в базе недоступен, работает лимит в памяти: ${errorText(error)}`);
+        return fallback.check(key);
+      }
+    },
+  };
+}
+
+const errorText = (error: unknown) => (error instanceof Error ? error.message : "ошибка");

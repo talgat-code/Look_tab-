@@ -9,7 +9,9 @@ import { catalogPage, favorites, productPage } from "./catalog";
 import { landing } from "./landing";
 import { leads } from "./leads";
 import { pages } from "./pages";
-import { profilePage, storePage, storesPage } from "./stores";
+import { auth, profilePage } from "./account";
+import { admin, dashboard } from "./dashboard";
+import { storePage, storesPage } from "./stores";
 
 export const ru = {
   site: {
@@ -179,6 +181,9 @@ export const ru = {
   storesPage,
   storePage,
   profilePage,
+  auth,
+  dashboard,
+  admin,
 
   design: {
     pageTitle: "Дизайн-кит",
@@ -198,6 +203,7 @@ export const ru = {
       cards: "Карточки товаров",
       layout: "Шапка и подвал",
       feedback: "Уведомления",
+      stats: "Статистика кабинета",
       accordion: "Аккордеон",
       pages: "Хлебные крошки и страницы",
       favorite: "Избранное",
@@ -310,6 +316,13 @@ export const ru = {
       checkboxError: "Нужно согласие на обработку данных",
       textareaLabel: "Сообщение",
       textareaHint: "Необязательно",
+    },
+    stats: {
+      title: "Последние 14 дней",
+      views: "просмотры",
+      contacts: "переходы",
+      day: (n: number, views: number, contacts: number) =>
+        `${n} декабря: просмотров ${views}, переходов ${contacts}`,
     },
     feedback: {
       infoTitle: "Информация",

@@ -21,5 +21,7 @@ export function createFavoritesStore(options: Options) {
     subscribe: list.subscribe,
     toggle: (productId: string) => list.write(toggleFavorite(list.getSnapshot(), productId)),
     remove: (productId: string) => list.write(list.getSnapshot().filter((id) => id !== productId)),
+    /** Заменить список целиком (синхронизация с сервером после входа). */
+    replace: (ids: readonly string[]) => list.write(ids),
   };
 }

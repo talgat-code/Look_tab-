@@ -14,15 +14,20 @@ function browserStorage(): Storage | null {
 
 const isBrowser = typeof window !== "undefined";
 
-const store = createStoredList({
+/** Один экземпляр на вкладку; его же синхронизирует с профилем features/account. */
+export const mySizeStore = createStoredList({
   key: MY_SIZE_KEY,
   parse: parseMySizes,
   storage: isBrowser ? browserStorage() : null,
   events: isBrowser ? window : null,
 });
 
-/** «Мой размер»: размеры покупателя, сохранённые только на этом устройстве. */
+/** «Мой размер»: в localStorage; после входа синхронизируется с профилем (features/account). */
 export function useMySize() {
-  const sizes = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
-  return { sizes, save: store.write };
+  const sizes = useSyncExternalStore(
+    mySizeStore.subscribe,
+    mySizeStore.getSnapshot,
+    mySizeStore.getServerSnapshot,
+  );
+  return { sizes, save: mySizeStore.write };
 }

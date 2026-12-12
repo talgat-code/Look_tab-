@@ -8,17 +8,19 @@
 
 ## Стек
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 (токены через `@theme` в `src/app/globals.css`), Radix UI только для Dialog и Tabs, lucide-react, Vitest, ESLint, Prettier. Данные пока из типизированных моков за слоем репозиториев; позже PostgreSQL + Prisma.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 (токены через `@theme` в `src/app/globals.css`), Radix UI только для Dialog и Tabs, lucide-react, Vitest, Playwright, ESLint, Prettier, zod. Данные из Supabase (Postgres + RLS, Auth, Storage через `@supabase/ssr`) за слоем репозиториев; без ключей — типизированные моки.
 
 Next 16 отличается от версий, которые вы помните. Перед работой с API фреймворка читайте `node_modules/next/dist/docs/`, а не пишите по памяти. Версии пакетов сверяйте с npm.
 
 ## Структура
 
 ```
-src/app          страницы: (marketing), (catalog), (store), design (только dev), api, layout, SEO-файлы
+src/app          страницы: (marketing), (catalog), (store), (account), (dashboard), design (только dev), api, layout, SEO-файлы
 src/components   ui/ layout/ catalog/ marketing/: презентационные компоненты
-src/features     доменная логика и клиентские острова: catalog, favorites, leads, stores, tracking
-src/server/repositories   интерфейсы доступа к данным + mock-реализации
+src/features     доменная логика и клиентские острова: catalog, favorites, leads, stores, tracking, auth, account, dashboard, admin, media, share
+src/server       repositories (интерфейсы, mock и sql), supabase (клиенты, сессия, server-only записи), account, dashboard, security (CSP)
+src/proxy.ts     nonce + CSP, продление сессии, защита /dashboard и /admin
+supabase/        migrations/, seed.sql (генерируется: npm run db:seed)
 src/lib          чистые утилиты (cn, formatPrice, даты, url-state, product, palette)
 src/config       site.ts, navigation.ts, fonts.ts
 src/content      ru.ts + landing, catalog, stores, leads, pages: все тексты интерфейса
@@ -63,6 +65,9 @@ npm test             # Vitest (через scripts/vitest.mjs)
 npm run build        # production-сборка
 npm run format       # Prettier
 npm run icons        # логотип, favicon, иконки PWA из brand/logo-source.png
+npm run db:seed      # пересобрать supabase/seed.sql из моков
+npm run db:bundle    # миграции + сид одним файлом supabase/bundle.sql (для SQL Editor)
+npm run e2e:supabase # сквозной сценарий на настоящем Supabase (ключи в .env.local)
 ```
 
 **Перед завершением любой задачи** выполните `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`: всё должно проходить без ошибок и предупреждений. Если меняли интерфейс, проверьте `/design` и страницу на 375, 768 и 1440px.
@@ -77,12 +82,19 @@ npm run icons        # логотип, favicon, иконки PWA из brand/logo
 - **Демо-данные:** пока данные из моков, `isDemoData` (`NEXT_PUBLIC_DEMO_DATA`, выключается только `false`) даёт пометку «Демо-данные» на карточках и в подвале, а каталог и карточки `noindex` и вне sitemap (`indexCatalogPages`). Новая страница с данными каталога обязана учитывать этот флаг.
 - **Честность контента:** без выдуманных цифр, отзывов, логотипов партнёров. Контакты проекта в `config/site.ts` — заглушки с TODO.
 - **Динамические страницы:** где есть относительные даты («обновлено вчера»), страница динамическая (`connection()`), иначе дата «замерзает» на сборке.
-- **Заявки:** `POST /api/leads` → `features/leads/process-lead.ts` (честная схема zod одна на клиент и сервер). Запись в `data/leads.jsonl` годится только для dev и пилота.
-- **Избранное:** `localStorage` через `useSyncExternalStore` (`features/favorites`); сервер состояния не знает.
-- **Фото:** `public/images/products/<slug>/1.jpg…`; нет файлов — плейсхолдер.
+- **Заявки:** `POST /api/leads` → `features/leads/process-lead.ts` (честная схема zod одна на клиент и сервер). С секретным ключом — таблица `leads`, без него `data/leads.jsonl` (только dev).
+- **Избранное:** `localStorage` через `useSyncExternalStore` (`features/favorites`); после входа `AccountSync` один раз сливает его с сервером, дальше сервер главный.
+- **Фото:** в Supabase — Storage `product-images/<store>/<product>/…webp` (сжимает браузер, `features/media`); в демо — `public/images/products/<slug>/1.jpg…`; нет файлов — плейсхолдер.
 - **Заголовки в сетках:** `headingLevel={2}`, если над сеткой только h1.
 - **Числа с валютой в текстах** — с неразрывными пробелами (` `).
 - **Не ослабляйте текст прозрачностью** (`text-muted/80`): контраст падает ниже 4.5:1.
+
+## Соглашения Supabase
+
+- **Секреты:** `SUPABASE_SECRET_KEY` только в модулях с `import "server-only"` (`server/supabase/admin.ts`, `writes.ts`), без префикса `NEXT_PUBLIC_`. Значения из `.env.local` не читать и не выводить. Репозиторий публичный.
+- **Права в базе:** каждая таблица под RLS. Новая операция = функция Postgres в новой миграции (`supabase/migrations/<дата>_<имя>.sql`, старые не править) + метод в `RpcClient`-API + тест на PGlite (RLS: кто может и кто нет). `SECURITY DEFINER` только с проверкой роли внутри и `search_path = ''`.
+- **Server Action:** zod → `getSession()`/`getDashboard()` → функция в базе → `revalidatePath`. Ошибки пользователю — тексты из `content/`.
+- **Динамика:** корневой layout вызывает `connection()` ради CSP-nonce. На маршрутах с `notFound()` не добавляйте `loading.tsx`: ответ станет 200.
 
 ## Как работать
 

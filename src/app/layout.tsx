@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -6,8 +7,10 @@ import { fontVariables } from "@/config/fonts";
 import { navItems } from "@/config/navigation";
 import { cities, getCity, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
+import { AccountSync } from "@/features/account/AccountSync";
 import { FavoritesBadge } from "@/features/favorites/FavoritesBadge";
 import { FavoritesLink } from "@/features/favorites/FavoritesLink";
+import { isSupabaseConfigured } from "@/server/supabase/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,7 +42,12 @@ export const viewport: Viewport = {
   themeColor: siteConfig.themeColor,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Все страницы рендерятся на запросе: только так Next ставит своим скриптам nonce из CSP
+ * (src/proxy.ts). Статическая страница получила бы скрипты без nonce, и браузер их заблокировал бы.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   const currentCity = getCity(siteConfig.defaultCity) ?? cities[0]!;
 
   return (
@@ -62,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer year={new Date().getFullYear()} />
         <BottomNav items={navItems} favoritesBadge={<FavoritesBadge />} />
+        {isSupabaseConfigured() && <AccountSync />}
       </body>
     </html>
   );

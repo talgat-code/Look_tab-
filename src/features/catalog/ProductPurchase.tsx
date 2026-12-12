@@ -7,6 +7,7 @@ import { SizePicker } from "@/components/catalog/SizePicker";
 import { ButtonLink } from "@/components/ui/Button";
 import { ru } from "@/content/ru";
 import { buildAvailabilityLink } from "@/features/stores/contact-links";
+import { track } from "@/features/tracking/client";
 import { cn } from "@/lib/cn";
 import { isLightColor } from "@/lib/colors";
 import { formatPrice } from "@/lib/format-price";
@@ -135,6 +136,13 @@ export function ProductPurchase({ product, url }: ProductPurchaseProps) {
         </div>
         <ButtonLink
           href={link.href}
+          onClick={() =>
+            track("contact_click", {
+              productId: product.id,
+              storeId: product.store.id,
+              source: "product",
+            })
+          }
           target={isWhatsapp ? "_blank" : undefined}
           rel={isWhatsapp ? "noopener noreferrer" : undefined}
           size="lg"

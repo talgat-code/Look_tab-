@@ -1,4 +1,8 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+
+// Те же переменные, что увидит next start (.env.local): тесты знают, подключён ли Supabase.
+loadEnvConfig(process.cwd());
 
 const PORT = 3100;
 

@@ -7,8 +7,16 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Служебное и личное: витрина дизайна, API, избранное (у каждого своё).
-      disallow: [routes.design, "/api/", routes.favorites],
+      // Служебное и личное: витрина дизайна, API, избранное, вход, профиль, кабинет, админка.
+      disallow: [
+        routes.design,
+        "/api/",
+        routes.favorites,
+        routes.login(),
+        routes.profile,
+        routes.dashboard,
+        routes.admin,
+      ],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };

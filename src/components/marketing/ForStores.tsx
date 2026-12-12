@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ru } from "@/content/ru";
 import { Container } from "../layout/Container";
@@ -20,8 +21,11 @@ function Block({ title, items }: { title: string; items: readonly string[] }) {
   );
 }
 
-/** Блок для магазинов с якорем #for-stores. Форма заявки приходит слотом. */
-export function ForStores({ form }: { form: ReactNode }) {
+/**
+ * Блок для магазинов с якорем #for-stores. Форма заявки приходит слотом;
+ * registerHref — ссылка на самостоятельную регистрацию (есть, когда подключена база).
+ */
+export function ForStores({ form, registerHref }: { form: ReactNode; registerHref?: string }) {
   return (
     <section
       id="for-stores"
@@ -52,6 +56,17 @@ export function ForStores({ form }: { form: ReactNode }) {
               <h3 className="font-display text-2xl font-bold tracking-tight">{t.formTitle}</h3>
               <p className="mt-2 mb-6 text-sm text-muted">{t.formLead}</p>
               {form}
+              {registerHref && (
+                <p className="mt-6 border-t border-line pt-4 text-sm text-muted">
+                  {t.register.text}{" "}
+                  <Link
+                    href={registerHref}
+                    className="font-medium text-brand underline underline-offset-4"
+                  >
+                    {t.register.link}
+                  </Link>
+                </p>
+              )}
             </div>
           </div>
         </div>
