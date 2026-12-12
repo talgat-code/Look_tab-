@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { routes } from "@/config/navigation";
 import { ru } from "@/content/ru";
 import { getSession } from "@/server/account/session";
-import { IMAGE_MIME, sniffImage } from "./image-check";
+import { IMAGE_MIME, sniffImage } from "@/features/media/image-check";
 import { profileFormSchema } from "./schema";
 
 const t = ru.profilePage;

@@ -61,12 +61,12 @@ function Guest({ configured }: { configured: boolean }) {
         </div>
         {!configured && <p className="mt-3 text-sm text-muted">{t.guest.loginUnavailable}</p>}
       </section>
-      <StoreInvite />
+      <StoreInvite register={configured} />
     </>
   );
 }
 
-function StoreInvite() {
+function StoreInvite({ register }: { register: boolean }) {
   return (
     <section aria-labelledby="store-title" className="rounded-lg bg-night p-5 text-on-brand">
       <p className="eyebrow text-night-muted">{t.store.eyebrow}</p>
@@ -74,8 +74,8 @@ function StoreInvite() {
         {t.store.title}
       </h2>
       <p className="mt-2 text-base text-night-muted">{t.store.text}</p>
-      <ButtonLink href={routes.forStores} className="mt-4">
-        {t.store.apply}
+      <ButtonLink href={register ? routes.dashboard : routes.forStores} className="mt-4">
+        {register ? t.store.register : t.store.apply}
       </ButtonLink>
     </section>
   );
@@ -189,7 +189,7 @@ async function SignedIn({ profile }: { profile: AccountProfile }) {
         </div>
       </section>
 
-      {profile.role === "buyer" && <StoreInvite />}
+      {profile.role === "buyer" && <StoreInvite register />}
     </>
   );
 }

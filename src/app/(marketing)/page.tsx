@@ -14,6 +14,7 @@ import { siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { FavoriteButton } from "@/features/favorites/FavoriteButton";
 import { LeadForm } from "@/features/leads/LeadForm";
+import { isSupabaseConfigured } from "@/server/supabase/env";
 import { plural } from "@/lib/plural";
 import { collectionRepository, productRepository, storeRepository } from "@/server/repositories";
 
@@ -136,7 +137,10 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <ForStores form={<LeadForm />} />
+      <ForStores
+        form={<LeadForm />}
+        registerHref={isSupabaseConfigured() ? routes.dashboard : undefined}
+      />
       <FaqSection />
     </>
   );

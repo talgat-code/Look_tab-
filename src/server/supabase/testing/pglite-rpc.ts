@@ -2,7 +2,7 @@ import type { RpcClient } from "@/server/repositories/sql/rpc";
 import type { TestDb } from "./pglite";
 
 /** Параметры-массивы UUID (остальные объекты и массивы передаются как jsonb). */
-const UUID_ARRAYS = new Set(["ids", "p_add", "p_remove"]);
+const UUID_ARRAYS = new Set(["ids", "p_add", "p_remove", "p_ids"]);
 
 /**
  * RpcClient поверх PGlite: вызывает те же функции, что Supabase через /rpc,

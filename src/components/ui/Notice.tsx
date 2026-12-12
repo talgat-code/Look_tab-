@@ -11,8 +11,8 @@ const tones: Record<NoticeTone, { box: string; icon: ReactNode }> = {
     icon: <TriangleAlert className="size-5 text-danger" aria-hidden />,
   },
   success: {
-    box: "border-success",
-    icon: <CircleCheck className="text-success size-5" aria-hidden />,
+    box: "border-ok",
+    icon: <CircleCheck className="size-5 text-ok" aria-hidden />,
   },
   error: { box: "border-danger", icon: <CircleAlert className="size-5 text-danger" aria-hidden /> },
 };

@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { ru } from "@/content/ru";
 import { removeAvatar, uploadAvatar } from "./actions";
-import { squareWebp } from "./compress-image";
+import { squareWebp } from "@/features/media/compress";
 
 const t = ru.profilePage.avatar;
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;

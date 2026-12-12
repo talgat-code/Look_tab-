@@ -10,6 +10,7 @@ import { landing } from "./landing";
 import { leads } from "./leads";
 import { pages } from "./pages";
 import { auth, profilePage } from "./account";
+import { admin, dashboard } from "./dashboard";
 import { storePage, storesPage } from "./stores";
 
 export const ru = {
@@ -181,6 +182,8 @@ export const ru = {
   storePage,
   profilePage,
   auth,
+  dashboard,
+  admin,
 
   design: {
     pageTitle: "Дизайн-кит",
