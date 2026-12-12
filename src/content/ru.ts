@@ -9,7 +9,8 @@ import { catalogPage, favorites, productPage } from "./catalog";
 import { landing } from "./landing";
 import { leads } from "./leads";
 import { pages } from "./pages";
-import { profilePage, storePage, storesPage } from "./stores";
+import { auth, profilePage } from "./account";
+import { storePage, storesPage } from "./stores";
 
 export const ru = {
   site: {
@@ -179,6 +180,7 @@ export const ru = {
   storesPage,
   storePage,
   profilePage,
+  auth,
 
   design: {
     pageTitle: "Дизайн-кит",

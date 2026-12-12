@@ -9,6 +9,7 @@ export type { Color, Gender, GenderFilter, SizeSystem } from "./catalog-dictiona
 export type { StyleCollection } from "./collection";
 export type { Product, ProductImage, ProductStatus, ProductVariant } from "./product";
 export type { TrackingEvent, TrackingEventType } from "./tracking";
+export type { AccountProfile, AccountRole, ProfilePatch } from "./account";
 export type { Paginated, ProductQuery, ProductSort } from "./query";
 export type { CatalogFacets, FacetOption, PriceRange, SizeFacetGroup } from "./facets";
 

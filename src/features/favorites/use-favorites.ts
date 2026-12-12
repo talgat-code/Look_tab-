@@ -15,18 +15,22 @@ function browserStorage(): Storage | null {
 const isBrowser = typeof window !== "undefined";
 
 /** Единственный экземпляр на вкладку: все кнопки и счётчик смотрят в одно хранилище. */
-const store = createFavoritesStore({
+export const favoritesStore = createFavoritesStore({
   storage: isBrowser ? browserStorage() : null,
   events: isBrowser ? window : null,
 });
 
 export function useFavorites() {
-  const ids = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  const ids = useSyncExternalStore(
+    favoritesStore.subscribe,
+    favoritesStore.getSnapshot,
+    favoritesStore.getServerSnapshot,
+  );
   return {
     ids,
     count: ids.length,
     isFavorite: (productId: string) => ids.includes(productId),
-    toggle: store.toggle,
-    remove: store.remove,
+    toggle: favoritesStore.toggle,
+    remove: favoritesStore.remove,
   };
 }

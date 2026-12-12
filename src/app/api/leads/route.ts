@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { processLead } from "@/features/leads/process-lead";
 import { createLeadDeps } from "@/features/leads/runtime";
 import { getClientIp } from "@/server/rate-limit";
+import { currentUserId } from "@/server/supabase/session";
 
 /** Заявка занимает пару килобайт; всё, что больше, — не форма. */
 const MAX_BODY_BYTES = 20_000;
@@ -27,7 +28,11 @@ export async function POST(request: NextRequest) {
     return Response.json({ ok: false, code: "invalid", errors: {} }, { status: 400 });
   }
 
-  const result = await processLead(body, getClientIp(request.headers), createLeadDeps());
+  const result = await processLead(
+    body,
+    getClientIp(request.headers),
+    createLeadDeps(process.env, await currentUserId()),
+  );
   return Response.json(result.body, {
     status: result.status,
     headers:

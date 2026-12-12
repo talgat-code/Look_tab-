@@ -6,8 +6,10 @@ import { fontVariables } from "@/config/fonts";
 import { navItems } from "@/config/navigation";
 import { cities, getCity, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
+import { AccountSync } from "@/features/account/AccountSync";
 import { FavoritesBadge } from "@/features/favorites/FavoritesBadge";
 import { FavoritesLink } from "@/features/favorites/FavoritesLink";
+import { isSupabaseConfigured } from "@/server/supabase/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -62,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer year={new Date().getFullYear()} />
         <BottomNav items={navItems} favoritesBadge={<FavoritesBadge />} />
+        {isSupabaseConfigured() && <AccountSync />}
       </body>
     </html>
   );
