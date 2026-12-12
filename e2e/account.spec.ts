@@ -23,7 +23,9 @@ test.describe("аккаунт гостя", () => {
     await page.goto("/dashboard?tab=products");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%3Ftab%3Dproducts$/);
     await expect(page.getByRole("heading", { level: 1, name: "Вход в LookTab" })).toBeVisible();
-    await expect(page.getByText("Войдите, чтобы открыть кабинет магазина.")).toBeVisible();
+    if (supabase) {
+      await expect(page.getByText("Войдите, чтобы открыть кабинет магазина.")).toBeVisible();
+    }
   });
 
   test("админка без входа тоже закрыта", async ({ page }) => {

@@ -11,6 +11,7 @@ export const auth = {
   email: "Электронная почта",
   emailPlaceholder: "name@example.com",
   sendCode: "Получить код",
+  haveCode: "У меня уже есть код",
   codeSentTitle: "Код отправлен",
   codeSent: (email: string) =>
     `Мы отправили код на ${email}. Письмо приходит за минуту; проверьте «Спам».`,

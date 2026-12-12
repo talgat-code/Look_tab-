@@ -2,7 +2,7 @@
 
 ## Стек
 
-Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix UI (только Dialog и Tabs), lucide-react, Vitest. Подробные версии и причины выбора: [DECISIONS.md](./DECISIONS.md).
+Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, Radix UI (только Dialog и Tabs), lucide-react, Supabase (Postgres + RLS, Auth, Storage) через `@supabase/ssr`, zod, Vitest, PGlite (Postgres в тестах), Playwright. Подробные версии и причины выбора: [DECISIONS.md](./DECISIONS.md).
 
 ## Слои и правила импортов
 
@@ -41,7 +41,7 @@ page.tsx (server component)
 productRepository.list(query)            ← server/repositories (интерфейс)
    │
    ▼
-mock реализация  →  data/mock            (позже: Prisma → PostgreSQL)
+mock (data/mock)  или  SQL (server/repositories/sql → RpcClient → функции Postgres в Supabase)
    │
    ▼
 ProductWithStore[]  ──props──▶  <ProductGrid /> / <ProductCard />
@@ -89,6 +89,22 @@ LeadForm (клиент, маска, zod) ──POST /api/leads──▶ processL
 
 Заявка принята, если записалась хотя бы одним каналом. Подробности и ограничения: [DECISIONS.md](./DECISIONS.md).
 
+### Вход, профиль, кабинет
+
+```
+proxy.ts: nonce + CSP → refreshSession (cookie) → без входа /dashboard, /admin → /login?next=…
+/login  LoginForm → requestCode (лимиты, signInWithOtp) → verifyCode (verifyOtp) → redirect(safeNextPath)
+/profile  getCurrentProfile → ProfileForm / AvatarEditor (Server Actions) · AccountSync в layout
+/dashboard  getDashboard → нет магазина: RegisterStoreForm · есть: товары, фото, статистика, настройки
+/admin  require_admin в базе → AdminPanel (магазины, заявки, модерация товаров)
+```
+
+`AccountSync` при первом входе сливает избранное и «мой размер» из localStorage с сервером, дальше шлёт только разницу в `PATCH /api/account`. Server Action: zod → `getSession`/`getDashboard` (вход и членство) → функция в базе (RLS) → `revalidatePath`.
+
+### События
+
+`track()` (`features/tracking/client.ts`) копит события и отправляет `sendBeacon` в `POST /api/events` (просмотры товара и магазина, клики по контактам, добавление в избранное). На сервере zod → лимит → `insertEvents`; кабинет показывает агрегат `store_stats_daily`.
+
 ## API (route handlers)
 
 | Метод и путь                | Назначение                                                    | Ответ                                                              |
@@ -96,7 +112,9 @@ LeadForm (клиент, маска, zod) ──POST /api/leads──▶ processL
 | `POST /api/leads`           | заявка магазина                                               | 200 `{ok:true}` · 400 `{errors}` · 413 · 429 + `Retry-After` · 500 |
 | `GET /api/products?ids=a,b` | состояние сохранённых товаров (избранное), до 100 id          | `{items: FavoriteEntry[]}` · 400 при странных id                   |
 | `GET /api/catalog/count?…`  | сколько вещей подходит под фильтры (параметры как у каталога) | `{total: number}`                                                  |
-| `GET /api/health`           | проверка живости                                              | `{status:"ok"}`                                                    |
+| `POST /api/events`          | пачка событий (до 20)                                         | 204 · 400 · 413 · 429                                              |
+| `GET, PATCH /api/account`   | профиль и избранное вошедшего пользователя; PATCH — разница   | `{user, mySizes, favorites}` · 401 · 403 при чужом Origin · 400    |
+| `GET /api/health`           | проверка живости и источник данных                            | `{status:"ok", data:"supabase" \| "mock"}`                         |
 
 Все `/api/` закрыты в `robots.txt`.
 
@@ -111,20 +129,29 @@ LeadForm (клиент, маска, zod) ──POST /api/leads──▶ processL
 
 Единственная точка подключения источника данных — `src/server/repositories/index.ts`.
 
-### Как подключить PostgreSQL + Prisma
+### Supabase
 
-1. Установить `prisma` и `@prisma/client`, описать схему по типам из `src/types` (Store, Product, ProductVariant, StyleCollection, Category; связь «товар — подборка» многие-ко-многим; индексы по `storeId`, `status`, `price`, `createdAt`).
-2. Положить `DATABASE_URL` в `.env.local` (шаблон в `.env.example`).
-3. Создать `src/server/repositories/prisma/` и реализовать там `ProductRepository`, `StoreRepository`, `CollectionRepository`, `CategoryRepository`. Фильтры из `ProductQuery` переводятся в `where`, `orderBy`, `skip`, `take`. Полнотекстовый поиск: `pg_trgm` или `tsvector` вместо `stem()` из `mock/search.ts`.
-4. В `src/server/repositories/index.ts` заменить пять строк `createMock…(…)` на Prisma-реализации.
-5. Прогнать `src/server/repositories/repositories.test.ts`: набор проверок про доступность, фильтры и пагинацию должен проходить и на новой реализации (вынести общие тесты в контрактный набор, параметризованный фабрикой репозитория).
-6. Удалить `src/data/mock` и правило ESLint про него, когда моки больше не нужны.
+`index.ts` выбирает реализацию: есть `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — SQL-репозитории, нет — моки (`dataSource` отдаёт `/api/health`). SQL-слой зовёт только функции Postgres (`catalog_search`, `catalog_facets`, `product_by_slug` и т. д.) через интерфейс `RpcClient`; в приложении это PostgREST `.rpc()`, в тестах — PGlite с теми же миграциями (`src/server/supabase/testing`). Поэтому контрактные тесты одинаковы для моков и SQL.
 
-Страницы, компоненты и `features` при этом не меняются.
+```
+src/server/supabase/
+  env.ts            переменные, storagePublicUrl
+  clients.ts        publicClient (гость, anon) и userClient (cookie сессии)
+  admin.ts          server-only, клиент с секретным ключом (обходит RLS)
+  proxy-session.ts  продление сессии в proxy.ts (без cookie sb- — без запроса в сеть)
+  session.ts        currentUserId()
+  writes.ts         server-only, секретный ключ: заявки, события, лимиты (adminRpc, hashKey)
+src/server/account/     createAccountApi(rpc): профиль, избранное, недавние; getSession()
+src/server/dashboard/   createDashboardApi(rpc): магазин, товары, фото, статистика, админка; getDashboard()
+src/server/security/    buildCsp, createNonce, SECURITY_HEADERS
+supabase/migrations/    схема, каталог, storage, API чтения, аккаунт, кабинет
+```
+
+Права: RLS на всех таблицах. Функции покупателя и магазина — `SECURITY INVOKER` (работают под правами вызывающего), `register_store` и админские — `SECURITY DEFINER` с проверкой внутри. Писать в `leads`, `events`, `rate_limits` может только `service_role` (секретный ключ на сервере).
 
 ## Рендеринг и кеширование
 
-Cache Components (`cacheComponents`) пока выключены: данные моковые, а ограничения на `Date.now()` и `searchParams` вне `Suspense` усложняют код без пользы. Включать вместе с базой данных (этап 6): решение и причины в [DECISIONS.md](./DECISIONS.md). Главная, каталог и карточка товара динамические (относительные даты считаются от текущего момента), `sitemap.xml` статический.
+Cache Components (`cacheComponents`) выключены. Все страницы динамические: корневой layout вызывает `await connection()`, потому что CSP-nonce должен быть новым в каждом ответе (и относительные даты считаются от текущего момента). Причины: [DECISIONS.md](./DECISIONS.md). На маршрутах, где бывает 404, нет `loading.tsx`: иначе ответ уходил бы с кодом 200.
 
 `/design` — dev-страница: в production `notFound()` отдаёт 404, маршрут закрыт в `robots.txt` и не попадает в `sitemap.xml`.
 
@@ -135,30 +162,36 @@ src/
   app/
     (marketing)/   главная, /about, /privacy
     (catalog)/     /catalog, /product/[slug], /favorites
-    (store)/       страница магазина (этап 3), позже кабинет (этап 7)
+    (store)/       /stores, /stores/[slug]
+    (account)/     /login, /profile
+    (dashboard)/   /dashboard (товары, фото, настройки), /admin
     design/        дизайн-кит, только dev
-    api/           route handlers (сейчас /api/health)
+    api/           route handlers: leads, events, account, products, catalog/count, health
     layout.tsx, globals.css, not-found.tsx, error.tsx, sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, icon.png, apple-icon.png, favicon.ico (npm run icons)
   components/
     ui/            Button, Input, Select, Chip, Badge, Tabs, Dialog, Skeleton, EmptyState
-    layout/        Header, Footer, Container, Section, MobileNav, NavLink, Wordmark
+    layout/        Header, Footer, BottomNav, CityPicker, Container, Section, SectionHeading, NavLink, Wordmark
     catalog/       ProductCard, ProductGrid, ProductImage, PriceTag, SizePicker, FilterBar
-    marketing/     блоки лендинга: Hero, HeroSearch, CollectionsGrid, HowItWorks, FreshSection, FreshnessBlock, ForStores, FaqSection, FinalCta
-  features/        catalog, favorites, leads, landing, stores, tracking
-  server/repositories/   интерфейсы + mock-реализации
+    marketing/     блоки главной: PromoBanner, ForStores, FaqSection
+    dashboard/     StatsChart
+  features/        catalog, favorites, leads, stores, tracking, auth, account, dashboard, admin, media, share
+  server/          repositories (mock + sql), supabase, account, dashboard, security, лимиты
+  proxy.ts         nonce, CSP, сессия, защита /dashboard и /admin
   lib/             утилиты и их тесты
   config/          site, navigation, fonts
   content/         ru.ts
   types/           доменные типы
   data/mock/       моковые данные
-scripts/           vitest.mjs (обёртка запуска тестов)
+scripts/           vitest.mjs, db-seed.mjs, db-bundle.mjs, e2e-supabase.mjs, generate-icons.mjs, shoot.mjs
+supabase/          migrations/, seed.sql, config.toml
 docs/              эта документация
 ```
 
 ## Тесты
 
-- **Vitest** (окружение `node`, 346 тестов): `lib` (цена, даты, разбор строки поиска, телефон, URL-состояние, палитра), репозитории (поиск, фильтры, сортировки, пагинация, похожие, целостность моков), `features` (заявки, избранное, активные фильтры, SEO, нормализация поиска, ссылки магазина, JSON-LD), `server` (лимит, файл, Telegram). Запуск: `npm test` (через `scripts/vitest.mjs`, см. DECISIONS.md).
-- **Playwright** (`e2e/`, 51 тест): главный сценарий «главная → поиск → каталог → карточка → избранное → страница избранного», ссылка «Уточнить наличие», заявка магазина (UI и API), мобильная шторка фильтров, 404/проданный/устаревший товар, отсутствие горизонтальной прокрутки, демо-режим. Идёт против production-сборки: `npm run e2e`.
+- **Vitest** (`npm test`, через `scripts/vitest.mjs`): `lib`, zod-схемы, `features` (заявки, события, избранное и его синхронизация, сжатие и проверка фото), `server` (лимиты, CSP, Origin, адреса входа). База — на **PGlite** с настоящими миграциями и сидом: RLS (аноним, покупатель, участник чужого магазина, админ), контрактные тесты репозиториев (одни и те же на моках и SQL, паритет счётчиков), API аккаунта и кабинета.
+- **Playwright** (`npm run e2e`, desktop 1280 px и Pixel 7, не больше 2 воркеров): главный сценарий каталога и избранного, заявка, шторка фильтров, 404 и проданный товар, гостевые сценарии входа, заголовки безопасности и отсутствие нарушений CSP.
+- **Сквозной сценарий с Supabase** (`npm run e2e:supabase`, нужны ключи): вход по коду и профиль, перенос гостевого избранного в аккаунт, регистрация магазина, товар, распроданный размер, одобрение админом и товар в каталоге. Тестовых пользователей и магазин скрипт удаляет за собой.
 - Компонентные тесты (jsdom) не добавлялись: логика вынесена в `lib`, `features`, `server`, а поведение интерфейса покрывает e2e.
 
 ## Скриншоты для проверки вёрстки

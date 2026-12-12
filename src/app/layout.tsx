@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -41,7 +42,12 @@ export const viewport: Viewport = {
   themeColor: siteConfig.themeColor,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Все страницы рендерятся на запросе: только так Next ставит своим скриптам nonce из CSP
+ * (src/proxy.ts). Статическая страница получила бы скрипты без nonce, и браузер их заблокировал бы.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   const currentCity = getCity(siteConfig.defaultCity) ?? cities[0]!;
 
   return (

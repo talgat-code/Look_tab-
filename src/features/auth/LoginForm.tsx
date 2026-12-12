@@ -23,10 +23,13 @@ export function LoginForm({ next }: { next: string }) {
     email: "",
   });
   const [editing, setEditing] = useState(false);
+  /** «У меня уже есть код»: письмо пришло раньше, отправлять новое не нужно. */
+  const [manualEmail, setManualEmail] = useState<string | null>(null);
+  const [emailDraft, setEmailDraft] = useState("");
   const codeRef = useRef<HTMLInputElement>(null);
 
-  const onCodeStep = sendState.step === "code" && !editing;
-  const email = sendState.email;
+  const onCodeStep = manualEmail !== null || (sendState.step === "code" && !editing);
+  const email = manualEmail ?? sendState.email;
 
   useEffect(() => {
     if (onCodeStep) codeRef.current?.focus();
@@ -37,6 +40,7 @@ export function LoginForm({ next }: { next: string }) {
       <form
         action={(data) => {
           setEditing(false);
+          setManualEmail(null);
           send(data);
         }}
         className="flex flex-col gap-4"
@@ -55,12 +59,24 @@ export function LoginForm({ next }: { next: string }) {
           autoComplete="email"
           placeholder={t.emailPlaceholder}
           defaultValue={email}
+          onChange={(event) => setEmailDraft(event.target.value)}
           error={sendState.errors?.email}
           required
           autoFocus
         />
         <Button type="submit" size="lg" loading={sending}>
           {t.sendCode}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => {
+            const value = (emailDraft || email).trim();
+            if (value) setManualEmail(value);
+          }}
+        >
+          {t.haveCode}
         </Button>
         <PrivacyNote />
       </form>
@@ -70,9 +86,11 @@ export function LoginForm({ next }: { next: string }) {
   const errors = verifyState.errors;
   return (
     <div className="flex flex-col gap-4">
-      <Notice tone="success" title={t.codeSentTitle} role="status">
-        {t.codeSent(email)}
-      </Notice>
+      {manualEmail === null && (
+        <Notice tone="success" title={t.codeSentTitle} role="status">
+          {t.codeSent(email)}
+        </Notice>
+      )}
       <form action={verify} className="flex flex-col gap-4" noValidate>
         {errors?.form && (
           <Notice tone="error" role="alert">
@@ -99,13 +117,23 @@ export function LoginForm({ next }: { next: string }) {
         </Button>
       </form>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setEditing(true);
+            setManualEmail(null);
+          }}
+        >
           {t.changeEmail}
         </Button>
         <ResendButton
           sentAt={sendState.sentAt ?? 0}
           email={email}
-          onSend={send}
+          onSend={(data) => {
+            setManualEmail(null);
+            send(data);
+          }}
           pending={sending}
         />
       </div>
