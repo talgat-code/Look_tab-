@@ -27,7 +27,9 @@ export function createLeadDeps(
 
   return {
     rateLimiter: rateLimiter("leads", { limit: limit(), windowMs: 10 * 60 * 1000 }),
-    save: useDb ? (lead) => insertLead({ ...lead, userId }) : (lead) => appendLeadToFile(file, lead),
+    save: useDb
+      ? (lead) => insertLead({ ...lead, userId })
+      : (lead) => appendLeadToFile(file, lead),
     notify: token && chatId ? (text) => sendTelegramMessage({ token, chatId, text }) : null,
     dryRun: env.LEADS_DRY_RUN === "true",
     now: () => new Date(),

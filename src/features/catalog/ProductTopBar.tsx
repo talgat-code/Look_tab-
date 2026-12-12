@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { routes } from "@/config/navigation";
 import { ru } from "@/content/ru";
+import { shareOrCopy } from "@/features/share/share";
 import { cn } from "@/lib/cn";
 
 const t = ru.productPage.topBar;
@@ -39,21 +40,8 @@ export function ProductTopBar({ title, url, className }: ProductTopBarProps) {
   }
 
   async function share() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        return;
-      } catch (error) {
-        // Пользователь закрыл меню — это не ошибка.
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("copied");
-    } catch {
-      setStatus("failed");
-    }
+    const outcome = await shareOrCopy({ title, url });
+    if (outcome === "copied" || outcome === "failed") setStatus(outcome);
   }
 
   return (
