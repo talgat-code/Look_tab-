@@ -17,6 +17,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "db:seed": "node scripts/db-seed.mjs",
     "db:bundle": "node scripts/db-bundle.mjs",
+    "db:sync-catalog": "node scripts/db-sync-catalog.mjs",
     "e2e:supabase": "node scripts/e2e-supabase.mjs"
   },
   "dependencies": {

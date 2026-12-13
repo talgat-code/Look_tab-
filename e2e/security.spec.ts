@@ -19,7 +19,7 @@ test.describe("безопасность", () => {
   for (const path of [
     "/",
     "/catalog?size=L",
-    "/product/hudi-bazovoe-futer",
+    "/product/kurtka-olivkovaya-iz-denima",
     "/favorites",
     "/login",
   ]) {

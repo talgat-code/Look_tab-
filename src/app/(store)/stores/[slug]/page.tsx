@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AtSign, Clock, MapPin, MessageCircle, Phone, Shirt } from "lucide-react";
+import { AtSign, Clock, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -22,7 +22,7 @@ import {
 import { TrackContactClicks } from "@/features/tracking/TrackContactClicks";
 import { TrackView } from "@/features/tracking/TrackView";
 import { parseProductQuery } from "@/lib/url-state";
-import { productRepository, storeRepository } from "@/server/repositories";
+import { productRepository, storeGallery, storeRepository } from "@/server/repositories";
 
 const t = ru.storePage;
 
@@ -64,6 +64,8 @@ export default async function StorePage({ params, searchParams }: Props) {
   const { total: storeTotal } = await productRepository.list({ ...fixed, pageSize: 1 });
   const instagram = buildInstagramLink(store);
   const hasWhatsapp = store.whatsapp.replace(/\D/g, "").length > 0;
+  const hasPhone = store.phone.replace(/\D/g, "").length > 0;
+  const gallery = storeTotal === 0 ? storeGallery(store.slug) : [];
 
   return (
     <Container className="pt-4 pb-section md:pt-6">
@@ -101,25 +103,33 @@ export default async function StorePage({ params, searchParams }: Props) {
             <div>
               <dt className="sr-only">{t.address}</dt>
               <dd>
-                {store.address}{" "}
-                <a
-                  href={build2GisLink(store)}
-                  {...external}
-                  className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-deep"
-                >
-                  {t.openMap}
-                  <span className="sr-only"> ({ru.common.opensInNewTab})</span>
-                </a>
+                {store.address ? (
+                  <>
+                    {store.address}{" "}
+                    <a
+                      href={build2GisLink(store)}
+                      {...external}
+                      className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4 hover:text-brand-deep"
+                    >
+                      {t.openMap}
+                      <span className="sr-only"> ({ru.common.opensInNewTab})</span>
+                    </a>
+                  </>
+                ) : (
+                  <span className="text-muted">{t.addressPending}</span>
+                )}
               </dd>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Clock className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
-            <div>
-              <dt className="sr-only">{t.hours}</dt>
-              <dd>{store.workingHours}</dd>
+          {store.workingHours && (
+            <div className="flex gap-2">
+              <Clock className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+              <div>
+                <dt className="sr-only">{t.hours}</dt>
+                <dd>{store.workingHours}</dd>
+              </div>
             </div>
-          </div>
+          )}
         </dl>
 
         <TrackView type="store_view" storeId={store.id} />
@@ -140,18 +150,20 @@ export default async function StorePage({ params, searchParams }: Props) {
               <span className="sr-only"> ({ru.common.opensInNewTab})</span>
             </ButtonLink>
           )}
-          <ButtonLink
-            href={buildPhoneLink(store)}
-            variant="secondary"
-            iconStart={<Phone className="size-5" aria-hidden />}
-          >
-            {t.call}
-          </ButtonLink>
+          {hasPhone && (
+            <ButtonLink
+              href={buildPhoneLink(store)}
+              variant="secondary"
+              iconStart={<Phone className="size-5" aria-hidden />}
+            >
+              {t.call}
+            </ButtonLink>
+          )}
           {instagram && (
             <ButtonLink
               href={instagram}
               {...external}
-              variant="secondary"
+              variant={hasWhatsapp ? "secondary" : "primary"}
               iconStart={<AtSign className="size-5" aria-hidden />}
             >
               {t.instagram}
@@ -161,35 +173,62 @@ export default async function StorePage({ params, searchParams }: Props) {
         </TrackContactClicks>
       </section>
 
-      <section aria-labelledby="items-title" className="mt-8 md:mt-12">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 id="items-title" className="font-display text-display-md">
-            {t.itemsTitle}
-          </h2>
-          <p className="text-sm text-muted figures">{t.itemsCount(storeTotal)}</p>
-        </div>
-        {storeTotal === 0 ? (
-          <EmptyState
-            icon={<Shirt aria-hidden />}
-            title={t.empty.title}
-            description={t.empty.text}
-            compact
-            action={
-              <ButtonLink href={routes.catalog} variant="secondary">
-                {t.empty.action}
-              </ButtonLink>
-            }
-          />
-        ) : (
-          <CatalogBrowser
-            urlQuery={urlQuery}
-            basePath={basePath}
-            fixed={fixed}
-            hideStores
-            headingLevel={3}
-          />
-        )}
-      </section>
+      {gallery.length > 0 ? (
+        <section aria-labelledby="gallery-title" className="mt-8 md:mt-12">
+          <div className="mb-4">
+            <h2 id="gallery-title" className="font-display text-display-md">
+              {t.gallery.title}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t.gallery.note}</p>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+            {gallery.map((src, index) => (
+              <li key={src} className="overflow-hidden rounded-lg bg-paper-deep shadow-card">
+                <Image
+                  src={src}
+                  alt={t.gallery.alt(store.name, index + 1)}
+                  width={1000}
+                  height={1250}
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <section aria-labelledby="items-title" className="mt-8 md:mt-12">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 id="items-title" className="font-display text-display-md">
+              {t.itemsTitle}
+            </h2>
+            {storeTotal > 0 && (
+              <p className="text-sm text-muted figures">{t.itemsCount(storeTotal)}</p>
+            )}
+          </div>
+          {storeTotal === 0 ? (
+            <EmptyState
+              icon={<Sparkles aria-hidden />}
+              title={t.empty.title}
+              description={t.empty.text}
+              compact
+              action={
+                <ButtonLink href={`${routes.catalog}?sale=1`} variant="secondary">
+                  {t.empty.action}
+                </ButtonLink>
+              }
+            />
+          ) : (
+            <CatalogBrowser
+              urlQuery={urlQuery}
+              basePath={basePath}
+              fixed={fixed}
+              hideStores
+              headingLevel={3}
+            />
+          )}
+        </section>
+      )}
     </Container>
   );
 }

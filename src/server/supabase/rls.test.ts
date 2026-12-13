@@ -53,7 +53,7 @@ const denied = (promise: Promise<unknown>) =>
 describe("гость (anon)", () => {
   it("видит справочники и одобренные магазины, но не pending и blocked", async () => {
     expect(await count("anon", null, "public.categories")).toBeGreaterThan(5);
-    expect(await count("anon", null, "public.stores")).toBe(3);
+    expect(await count("anon", null, "public.stores")).toBe(4);
   });
 
   it("видит активные и проданные товары, но не скрытые и не товары неодобренных магазинов", async () => {
@@ -273,7 +273,7 @@ describe("аватары", () => {
 describe("админ", () => {
   it("видит заявки, неодобренные магазины и скрытые товары", async () => {
     expect(await count("authenticated", ADMIN, "public.leads")).toBe(1);
-    expect(await count("authenticated", ADMIN, "public.stores")).toBe(5);
+    expect(await count("authenticated", ADMIN, "public.stores")).toBe(6);
     expect(
       await count("authenticated", ADMIN, "public.products where slug = 'svitshot-bez-printa'"),
     ).toBe(1);

@@ -1,11 +1,11 @@
-import { ChevronRight, MapPin } from "lucide-react";
+import { AtSign, ChevronRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Store } from "@/types";
 
 interface StoreCardProps {
-  store: Pick<Store, "name" | "address" | "logo">;
+  store: Pick<Store, "name" | "address" | "logo" | "instagram">;
   href: string;
   /** «8 вещей» — уже со склонением. */
   meta?: string;
@@ -97,10 +97,19 @@ export function StoreCard({
             {store.name}
           </Link>
         </Heading>
-        <p className="flex items-start gap-1.5 text-sm text-muted">
-          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span className="line-clamp-2">{store.address}</span>
-        </p>
+        {store.address ? (
+          <p className="flex items-start gap-1.5 text-sm text-muted">
+            <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span className="line-clamp-2">{store.address}</span>
+          </p>
+        ) : (
+          store.instagram && (
+            <p className="flex items-start gap-1.5 text-sm text-muted">
+              <AtSign className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span className="line-clamp-1">{store.instagram}</span>
+            </p>
+          )
+        )}
       </div>
       {meta && <p className="text-sm font-semibold text-brand figures">{meta}</p>}
     </article>

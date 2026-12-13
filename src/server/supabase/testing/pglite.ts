@@ -1,3 +1,4 @@
+import { buildSeedSql } from "../seed";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
@@ -82,7 +83,8 @@ export async function createTestDb({ seed = true }: { seed?: boolean } = {}): Pr
   for (const file of migrationFiles()) {
     await db.exec(readFileSync(path.join(MIGRATIONS, file), "utf8"));
   }
-  if (seed) await db.exec(readFileSync(path.join(ROOT, "supabase", "seed.sql"), "utf8"));
+  // Тестовая база наполняется вымышленным набором (vitest.setup.ts), а не настоящим каталогом.
+  if (seed) await db.exec(buildSeedSql());
 
   async function run<T>(
     commit: boolean,

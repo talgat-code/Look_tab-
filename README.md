@@ -20,20 +20,21 @@ npm run dev
 
 ## Команды
 
-| Команда                | Что делает                                              |
-| ---------------------- | ------------------------------------------------------- |
-| `npm run dev`          | сервер разработки                                       |
-| `npm run build`        | production-сборка                                       |
-| `npm start`            | запуск собранного приложения                            |
-| `npm run lint`         | ESLint (слои, запрет хардкода текстов и импорта моков)  |
-| `npm run typecheck`    | `next typegen` + `tsc --noEmit`                         |
-| `npm test`             | Vitest (unit-тесты)                                     |
-| `npm run e2e`          | Playwright smoke-тесты (сами собирают и запускают сайт) |
-| `npm run e2e:supabase` | сквозной сценарий на настоящем Supabase (нужны ключи)   |
-| `npm run db:bundle`    | собрать миграции и сид в `supabase/bundle.sql`          |
-| `npm run db:seed`      | пересобрать `supabase/seed.sql` из моков                |
-| `npm run format`       | Prettier (запись)                                       |
-| `npm run format:check` | Prettier (проверка)                                     |
+| Команда                   | Что делает                                                       |
+| ------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`             | сервер разработки                                                |
+| `npm run build`           | production-сборка                                                |
+| `npm start`               | запуск собранного приложения                                     |
+| `npm run lint`            | ESLint (слои, запрет хардкода текстов и импорта моков)           |
+| `npm run typecheck`       | `next typegen` + `tsc --noEmit`                                  |
+| `npm test`                | Vitest (unit-тесты)                                              |
+| `npm run e2e`             | Playwright smoke-тесты (сами собирают и запускают сайт)          |
+| `npm run e2e:supabase`    | сквозной сценарий на настоящем Supabase (нужны ключи)            |
+| `npm run db:bundle`       | собрать миграции и сид в `supabase/bundle.sql`                   |
+| `npm run db:seed`         | пересобрать `supabase/seed.sql` из моков                         |
+| `npm run db:sync-catalog` | перенести настоящий каталог в рабочий Supabase, скрыть демо-вещи |
+| `npm run format`          | Prettier (запись)                                                |
+| `npm run format:check`    | Prettier (проверка)                                              |
 
 Перед коммитом: `npm run lint && npm run typecheck && npm test && npm run build`, а при изменениях интерфейса ещё `npm run e2e`.
 
