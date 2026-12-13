@@ -8,7 +8,7 @@ import { routes } from "@/config/navigation";
 import { indexCatalogPages, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { plural } from "@/lib/plural";
-import { productRepository, storeRepository } from "@/server/repositories";
+import { productRepository, storeGallery, storeRepository } from "@/server/repositories";
 import { isSupabaseConfigured } from "@/server/supabase/env";
 
 const t = ru.storesPage;
@@ -52,7 +52,13 @@ export default async function StoresPage() {
                   store={store}
                   href={routes.store(store.slug)}
                   headingLevel={2}
-                  meta={t.itemsCount(count, plural(count, t.items))}
+                  meta={
+                    count > 0
+                      ? t.itemsCount(count, plural(count, t.items))
+                      : storeGallery(store.slug).length > 0
+                        ? t.photos
+                        : t.soon
+                  }
                 />
               </li>
             );

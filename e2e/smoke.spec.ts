@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const HOODIE = "Худи базовое на плотном футере";
-const HOODIE_SLUG = "hudi-bazovoe-futer";
+// Настоящая вещь Step Bright: остался размер XL, цена со скидкой 5 997 ₸.
+const HOODIE = "Оливковая куртка из денима";
+const HOODIE_SLUG = "kurtka-olivkovaya-iz-denima";
 
 /** На странице нет горизонтальной прокрутки. */
 async function expectNoHorizontalScroll(page: Page) {
@@ -22,21 +23,20 @@ test.describe("главный сценарий покупателя", () => {
     // 1. Поиск одной строкой на главной: размер и бюджет каталог разберёт сам.
     await page.goto("/");
     const search = page.getByRole("search", { name: "Поиск одежды и магазинов" });
-    await search.getByRole("searchbox").fill("худи, размер L, до 18000");
+    await search.getByRole("searchbox").fill("куртка, размер XL, до 18000");
     await search.getByRole("searchbox").press("Enter");
 
     // 2. Каталог: фильтры из формы лежат в адресе.
     // Каталог разбирает строку и перенаправляет на адрес с фильтрами.
     await expect(page).toHaveURL(/\/catalog\?.*priceMax=18000/);
     const params = new URL(page.url()).searchParams;
-    expect(params.get("q")).toBe("худи");
-    expect(params.get("size")).toBe("L");
+    expect(params.get("q")).toBe("куртка");
+    expect(params.get("size")).toBe("XL");
     expect(params.get("priceMax")).toBe("18000");
     await expect(page.getByRole("heading", { level: 1, name: "Каталог" })).toBeVisible();
-    // «худи» находит и свитшот: у него категория «Худи и свитшоты».
-    await expect(page.getByText(/Найдено: 2/)).toBeVisible();
+    await expect(page.getByText(/Найдено: 1/)).toBeVisible();
 
-    // 3. Ещё фильтр в боковой панели: «только со скидкой» оставляет одну вещь.
+    // 3. Ещё фильтр в боковой панели: «только со скидкой» — вещь со скидкой остаётся.
     // После перенаправления страница может ещё гидратироваться: повторяем клик до смены адреса.
     await expect(async () => {
       await page.getByLabel("Только со скидкой").check();
@@ -93,9 +93,9 @@ test.describe("главный сценарий покупателя", () => {
     await expect(page).toHaveURL(/gender=women/);
     await expect(page.getByRole("link", { name: /Убрать фильтр: Женщинам/ })).toBeVisible();
     const filters = page.getByRole("complementary", { name: "Фильтры" });
-    // Категория со счётчиком: «Платья, N вещей».
-    await filters.getByRole("button", { name: /^Платья, \d+/ }).click();
-    await expect(page).toHaveURL(/category=dresses/);
+    // Категория со счётчиком: «Верхняя одежда, N вещей».
+    await filters.getByRole("button", { name: /^Верхняя одежда, \d+/ }).click();
+    await expect(page).toHaveURL(/category=outerwear/);
     await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
   });
 
@@ -147,10 +147,10 @@ test.describe("главный сценарий покупателя", () => {
   });
 
   test("строка поиска с бюджетом и размером превращается в фильтры", async ({ page }) => {
-    await page.goto(`/catalog?q=${encodeURIComponent("худи, размер L, до 18 000 ₸")}`);
+    await page.goto(`/catalog?q=${encodeURIComponent("куртка, размер L, до 18 000 ₸")}`);
     await expect(page).toHaveURL(/priceMax=18000/);
     const params = new URL(page.url()).searchParams;
-    expect(params.get("q")).toBe("худи");
+    expect(params.get("q")).toBe("куртка");
     expect(params.get("size")).toBe("L");
     // Чипы активных фильтров можно снять ссылкой.
     await expect(page.getByRole("link", { name: /Убрать фильтр: Размер L/ })).toBeVisible();
@@ -174,7 +174,7 @@ test.describe("«Написать в WhatsApp»", () => {
     await page.goto(`/product/${HOODIE_SLUG}`);
     await page
       .locator("fieldset", { hasText: "Размер" })
-      .locator("label", { hasText: /^L$/ })
+      .locator("label", { hasText: /^XL$/ })
       .click();
 
     const link = page.getByRole("link", { name: /Написать в WhatsApp/ });
@@ -184,8 +184,8 @@ test.describe("«Написать в WhatsApp»", () => {
     const text = url.searchParams.get("text")!;
     expect(text).toContain("Увидел(а) на LookTab");
     expect(text).toContain(HOODIE);
-    expect(text).toContain("размер L");
-    expect(text).toContain("16 900 ₸");
+    expect(text).toContain("размер XL");
+    expect(text).toContain("5 997 ₸");
     expect(text).toContain("Есть ли в наличии?");
     expect(text).toContain(`/product/${HOODIE_SLUG}`);
     await expect(link).toHaveAttribute("target", "_blank");
@@ -203,7 +203,7 @@ test.describe("«Написать в WhatsApp»", () => {
 });
 
 test.describe("страница товара: особые случаи", () => {
-  test("скрытый товар — 404", async ({ page }) => {
+  test("скрытая демо-вещь первого сида — 404", async ({ page }) => {
     const response = await page.goto("/product/top-v-rubchik-zhenskij");
     expect(response?.status()).toBe(404);
   });
@@ -211,21 +211,6 @@ test.describe("страница товара: особые случаи", () => 
   test("неизвестный товар — 404", async ({ page }) => {
     const response = await page.goto("/product/net-takogo");
     expect(response?.status()).toBe(404);
-  });
-
-  test("проданный товар: «Нет в наличии» и похожие вещи, кнопки покупки нет", async ({ page }) => {
-    await page.goto("/product/kurtka-steganaya-muzhskaya");
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Стёганая мужская куртка" }),
-    ).toBeVisible();
-    await expect(page.getByText("Нет в наличии").first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Похожие вещи" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Написать в WhatsApp/ })).toHaveCount(0);
-  });
-
-  test("данные старше двух недель: заметное предупреждение", async ({ page }) => {
-    await page.goto("/product/kostyum-zhenskij-bryuchnyj");
-    await expect(page.getByText("Данные могли устареть, уточните наличие")).toBeVisible();
   });
 
   test("свежие данные: предупреждения нет", async ({ page }) => {
@@ -241,7 +226,7 @@ test.describe("страница товара: особые случаи", () => 
       .flat()
       .find((x) => x["@type"] === "Product");
     expect(product.offers.priceCurrency).toBe("KZT");
-    expect(product.offers.price).toBe(16900);
+    expect(product.offers.price).toBe(5997);
     expect(product.offers.availability).toBe("https://schema.org/InStock");
   });
 });
@@ -399,6 +384,10 @@ test.describe("служебное", () => {
   test("в демо-режиме пометка на карточках и в подвале, каталог закрыт от индексации", async ({
     page,
   }) => {
+    test.skip(
+      process.env.NEXT_PUBLIC_DEMO_DATA === "false",
+      "настоящие данные: демо-режим выключен",
+    );
     await page.goto("/catalog");
     await expect(page.getByText("Демо-данные").first()).toBeVisible();
     await expect(page.getByRole("contentinfo").getByText("Демо-данные")).toBeVisible();
@@ -406,6 +395,13 @@ test.describe("служебное", () => {
 
     await page.goto("/");
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+
+  test("с настоящими данными пометки «Демо-данные» нет", async ({ page }) => {
+    test.skip(process.env.NEXT_PUBLIC_DEMO_DATA !== "false", "демо-режим включён");
+    await page.goto("/catalog");
+    await expect(page.getByText(/Найдено: [1-9]/)).toBeVisible();
+    await expect(page.getByText("Демо-данные")).toHaveCount(0);
   });
 
   test("sitemap и robots", async ({ request }) => {

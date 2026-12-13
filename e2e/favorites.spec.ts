@@ -6,8 +6,9 @@ import { expect, test } from "@playwright/test";
  */
 test.skip(Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL), "id моков");
 
-const HOODIE_ID = "p-003";
-const SOLD_ID = "p-024";
+/** Две настоящие вещи из разных бутиков (Step Bright и A Dress). */
+const HOODIE_ID = "p-sb-03";
+const SOLD_ID = "p-ad-01";
 
 test.describe("страница избранного", () => {
   test.beforeEach(async ({ page }) => {
@@ -18,24 +19,23 @@ test.describe("страница избранного", () => {
           sessionStorage.setItem("seeded", "1");
         }
       },
-      [[HOODIE_ID, SOLD_ID, "p-unknown"]],
+      [[HOODIE_ID, SOLD_ID, "p-unknown", "p-024"]],
     );
   });
 
   test("группы, магазин, «убрать недоступные»", async ({ page }) => {
     await page.goto("/favorites");
-    await expect(page.getByRole("heading", { name: "В наличии · 1" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Продано · 1" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Удалено магазином · 1" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "В наличии · 2" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Удалено магазином · 2" })).toBeVisible();
 
     const stores = page.getByRole("region", { name: "Магазины из избранного" });
-    await expect(stores.getByRole("link")).toHaveCount(1);
-    await expect(stores.getByRole("link")).toHaveAttribute("href", /^\/stores\//);
+    await expect(stores.getByRole("link")).toHaveCount(2);
+    await expect(stores.getByRole("link").first()).toHaveAttribute("href", /^\/stores\//);
 
     await page.getByRole("button", { name: "Убрать недоступные" }).click();
     await expect(page.getByRole("heading", { name: /Продано/ })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /Удалено/ })).toHaveCount(0);
-    await expect(page.getByText("Сохранено: 1")).toBeVisible();
+    await expect(page.getByText("Сохранено: 2")).toBeVisible();
   });
 
   test("поделиться: ссылка копируется, подборка открывается и сохраняется", async ({

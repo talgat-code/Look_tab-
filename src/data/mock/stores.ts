@@ -45,4 +45,19 @@ export const stores: Store[] = [
     description: "Магазин мужской одежды. Подбираем размер по росту и весу. Доставка по РК и СНГ.",
     coordinates: { lat: 43.2336, lng: 76.9566 },
   },
+  {
+    id: "store-msw",
+    slug: "msw",
+    name: "MSW",
+    city: "almaty",
+    // Адрес, телефон и часы магазин пока не передал: связь через Instagram.
+    address: "",
+    phone: "",
+    whatsapp: "",
+    instagram: "msw_shop",
+    logo: "/images/stores/msw.jpg",
+    workingHours: "",
+    description:
+      "Мужская одежда: костюмы, трикотаж на молнии, брюки. Цены и наличие — в Instagram магазина.",
+  },
 ];

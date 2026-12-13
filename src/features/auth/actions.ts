@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { safeNextPath } from "@/server/auth-routes";
 import { rateLimiter } from "@/server/limits";
@@ -39,6 +40,7 @@ export async function requestCode(_prev: LoginState, form: FormData): Promise<Lo
     return { step: "email", email: raw, errors: { email: parsed.error.issues[0]?.message } };
   }
   const { email } = parsed.data;
+  const next = safeNextPath(String(form.get("next") ?? ""));
 
   const ip = await clientIp();
   const [byIp, byEmail] = [await sendByIp().check(ip), await sendByEmail().check(email)];
@@ -49,7 +51,11 @@ export async function requestCode(_prev: LoginState, form: FormData): Promise<Lo
   const supabase = await userClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: {
+      shouldCreateUser: true,
+      // Ссылка из письма ведёт сюда: /auth/callback обменяет код на сессию.
+      emailRedirectTo: `${siteConfig.url}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
   });
   if (error) {
     // Текст ошибки Supabase не показываем: он может раскрывать, есть ли такой пользователь.

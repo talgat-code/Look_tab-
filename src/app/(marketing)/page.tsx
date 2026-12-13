@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/layout/SectionHeading";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { ForStores } from "@/components/marketing/ForStores";
 import { PromoBanner } from "@/components/marketing/PromoBanner";
+import { WeeklyDeals } from "@/components/marketing/WeeklyDeals";
 import { ChipLink } from "@/components/ui/Chip";
 import { routes } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
@@ -16,7 +17,13 @@ import { FavoriteButton } from "@/features/favorites/FavoriteButton";
 import { LeadForm } from "@/features/leads/LeadForm";
 import { isSupabaseConfigured } from "@/server/supabase/env";
 import { plural } from "@/lib/plural";
-import { collectionRepository, productRepository, storeRepository } from "@/server/repositories";
+import { getDiscountPercent } from "@/lib/product";
+import {
+  collectionRepository,
+  productRepository,
+  storeGallery,
+  storeRepository,
+} from "@/server/repositories";
 
 const t = ru.landing;
 
@@ -43,7 +50,7 @@ export default async function HomePage() {
   const now = new Date();
 
   const [finds, stores, perStore, collections, perStyle] = await Promise.all([
-    productRepository.list({ city, sort: "discount", pageSize: FINDS_LIMIT }),
+    productRepository.list({ city, onlyDiscounted: true, sort: "discount", pageSize: FINDS_LIMIT }),
     storeRepository.list({ city }),
     productRepository.countByStore({ city }),
     collectionRepository.list(),
@@ -72,28 +79,20 @@ export default async function HomePage() {
         </nav>
       </Container>
 
-      <section aria-labelledby="finds-title" className="pt-8 md:pt-12">
-        <Container>
-          <SectionHeading
-            id="finds-title"
-            title={t.finds.title}
-            link={{
-              href: `${routes.catalog}?sort=discount`,
-              label: t.finds.all,
-              ariaLabel: t.finds.allLabel,
-            }}
-          />
-          <ProductRail
-            labelledBy="finds-title"
-            products={finds.items}
-            now={now}
-            getHref={(product) => routes.product(product.slug)}
-            renderAction={(product) => (
-              <FavoriteButton productId={product.id} title={product.title} />
-            )}
-          />
-        </Container>
-      </section>
+      <WeeklyDeals
+        maxDiscount={Math.max(0, ...finds.items.map(getDiscountPercent))}
+        href={`${routes.catalog}?sale=1&sort=discount`}
+      >
+        <ProductRail
+          labelledBy="finds-title"
+          products={finds.items}
+          now={now}
+          getHref={(product) => routes.product(product.slug)}
+          renderAction={(product) => (
+            <FavoriteButton productId={product.id} title={product.title} />
+          )}
+        />
+      </WeeklyDeals>
 
       <section aria-labelledby="nearby-title" className="pt-8 md:pt-12">
         <Container>
@@ -102,7 +101,7 @@ export default async function HomePage() {
             title={t.nearby.title}
             link={{ href: routes.stores, label: t.nearby.all, ariaLabel: t.nearby.allLabel }}
           />
-          <ul className="-mx-gutter scrollbar-none flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+          <ul className="-mx-gutter scrollbar-none flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
             {stores.map((store) => {
               const count = perStore[store.id] ?? 0;
               return (
@@ -110,7 +109,13 @@ export default async function HomePage() {
                   <StoreCard
                     store={store}
                     href={routes.store(store.slug)}
-                    meta={t.nearby.items(count, plural(count, t.styles.count))}
+                    meta={
+                      count > 0
+                        ? t.nearby.items(count, plural(count, t.styles.count))
+                        : storeGallery(store.slug).length > 0
+                          ? ru.storesPage.photos
+                          : ru.storesPage.soon
+                    }
                   />
                 </li>
               );

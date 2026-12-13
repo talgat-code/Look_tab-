@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { cities } from "@/config/site";
-import { categories, collections, colors, products, stores } from "@/data/mock";
+import { categories, collections, colors, products as mockProducts, stores } from "@/data/mock";
+import type { Product } from "@/types";
 
 /**
  * Сид базы из моков (src/data/mock): одни и те же демо-данные в моках и в Supabase.
@@ -38,7 +39,10 @@ function values(rows: string[][]): string {
   return rows.map((row) => `  (${row.join(", ")})`).join(",\n");
 }
 
-export function buildSeedSql(reference: number = Date.now()): string {
+export function buildSeedSql(
+  reference: number = Date.now(),
+  products: readonly Product[] = mockProducts,
+): string {
   const out: string[] = [
     "-- Демо-данные LookTab. Файл сгенерирован из src/data/mock: не правьте вручную,",
     "-- запустите `npm run db:seed`. Повторное применение безопасно (on conflict do nothing).",

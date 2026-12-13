@@ -11,7 +11,7 @@ import {
 
 describe("целостность моков", () => {
   it("содержит заявленный объём данных", () => {
-    expect(stores).toHaveLength(3);
+    expect(stores).toHaveLength(4);
     expect(collections).toHaveLength(8);
     expect(products).toHaveLength(26);
   });
@@ -35,12 +35,14 @@ describe("целостность моков", () => {
     }
   });
 
-  it("все магазины — в Алматы, у каждого заполнены контакты", () => {
+  it("все магазины — в Алматы, у каждого есть способ связи", () => {
     for (const store of stores) {
       expect(store.city).toBe("almaty");
-      expect(store.phone).toMatch(/^\+7\d{10}$/);
-      expect(store.whatsapp).toMatch(/^7\d{10}$/);
-      expect(store.address).toBeTruthy();
+      expect(store.phone).toMatch(/^(\+7\d{10})?$/);
+      expect(store.whatsapp).toMatch(/^(7\d{10})?$/);
+      // Магазин без телефона (MSW) отвечает в Instagram.
+      expect(store.whatsapp || store.instagram).toBeTruthy();
+      if (store.phone) expect(store.address).toBeTruthy();
     }
   });
 
@@ -158,7 +160,7 @@ describe("productRepository на моках", () => {
 
 describe("остальные репозитории", () => {
   it("storeRepository", async () => {
-    expect(await storeRepository.list({ city: "almaty" })).toHaveLength(3);
+    expect(await storeRepository.list({ city: "almaty" })).toHaveLength(4);
     expect(await storeRepository.list({ city: "astana" })).toHaveLength(0);
     expect((await storeRepository.getBySlug("step-bright"))?.id).toBe("store-step-bright");
     expect((await storeRepository.getById("store-goldandblack"))?.slug).toBe("goldandblack");

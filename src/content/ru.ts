@@ -207,6 +207,7 @@ export const ru = {
       accordion: "Аккордеон",
       pages: "Хлебные крошки и страницы",
       favorite: "Избранное",
+      deals: "Предложения недели и магазины",
     },
     palette: {
       usage: {

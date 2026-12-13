@@ -1,14 +1,16 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { products, stores } from "@/data/mock";
 import { buildSeedSql, mockUuid, sqlString } from "./seed";
 
 const SEED_FILE = path.join(process.cwd(), "supabase", "seed.sql");
 
 describe("сид Supabase", () => {
-  it("supabase/seed.sql совпадает с моками (иначе: npm run db:seed)", () => {
-    const sql = buildSeedSql();
+  it("supabase/seed.sql совпадает с настоящим каталогом (иначе: npm run db:seed)", async () => {
+    const real =
+      await vi.importActual<typeof import("@/data/mock/products")>("@/data/mock/products");
+    const sql = buildSeedSql(Date.now(), real.products);
     if (process.env.UPDATE_SEED === "1") writeFileSync(SEED_FILE, sql, "utf8");
     expect(readFileSync(SEED_FILE, "utf8")).toBe(sql);
   });

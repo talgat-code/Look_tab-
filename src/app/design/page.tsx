@@ -17,7 +17,16 @@ import { cities, getCity, isDev, siteConfig } from "@/config/site";
 import { ru } from "@/content/ru";
 import { cn } from "@/lib/cn";
 import { AA_TEXT, AA_UI, colorOf, contrastRatio, palette, type PaletteToken } from "@/lib/palette";
-import { collectionRepository, productRepository } from "@/server/repositories";
+import {
+  collectionRepository,
+  productRepository,
+  storeGallery,
+  storeRepository,
+} from "@/server/repositories";
+import { ProductRail } from "@/components/catalog/ProductRail";
+import { StoreCard } from "@/components/catalog/StoreCard";
+import { WeeklyDeals } from "@/components/marketing/WeeklyDeals";
+import { getDiscountPercent } from "@/lib/product";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Notice } from "@/components/ui/Notice";
 import { Pagination } from "@/components/ui/Pagination";
@@ -99,12 +108,14 @@ export default async function DesignPage() {
 
   // Три «показательные» карточки: обычная, со скидкой и последним размером, новинка.
   const [plain, saleLast, fresh] = await Promise.all([
-    productRepository.getBySlug("hudi-bazovoe-futer"),
-    productRepository.getBySlug("dzhinsy-pryamye-temnyj-denim"),
-    productRepository.getBySlug("rubashka-flanelka-kletka"),
+    productRepository.getBySlug("bomber-chernyj-na-molnii"),
+    productRepository.getBySlug("kurtka-rubashka-s-karmanami"),
+    productRepository.getBySlug("zhaket-bez-vorotnika-temno-sinij"),
   ]);
+  const stores = await storeRepository.list({ city: siteConfig.defaultCity });
   const stateCards = [
-    { label: t.cards.noDiscount, product: plain },
+    // У настоящих вещей бутиков у всех скидка: для витрины убираем её у одной карточки.
+    { label: t.cards.noDiscount, product: plain && { ...plain, oldPrice: undefined } },
     { label: t.cards.lastSize, product: saleLast },
     { label: t.cards.isNew, product: fresh },
   ];
@@ -479,6 +490,45 @@ export default async function DesignPage() {
             current: ru.catalogPage.pagination.current,
           }}
         />
+      </Section>
+
+      {/* ───────── Предложения недели и магазины ───────── */}
+      <Section
+        bordered
+        compact
+        id="deals"
+        eyebrow={eyebrow(++section, t.sections.deals)}
+        title={t.sections.deals}
+      >
+        <div className="-mx-gutter">
+          <WeeklyDeals
+            maxDiscount={Math.max(0, ...gridItems.map(getDiscountPercent))}
+            href={routes.catalog}
+          >
+            <ProductRail
+              labelledBy="finds-title"
+              products={gridItems.slice(0, 5)}
+              getHref={(product) => routes.product(product.slug)}
+            />
+          </WeeklyDeals>
+        </div>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {stores.map((store) => (
+            <li key={store.id}>
+              <StoreCard
+                store={store}
+                href={routes.store(store.slug)}
+                meta={
+                  store.slug === "msw" && storeGallery(store.slug).length > 0
+                    ? ru.storesPage.photos
+                    : store.slug === "goldandblack"
+                      ? ru.storesPage.soon
+                      : undefined
+                }
+              />
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {/* ───────── Избранное ───────── */}

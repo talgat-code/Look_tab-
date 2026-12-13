@@ -10,6 +10,7 @@
 import { categories, collections, colors, products, stores } from "@/data/mock";
 import { getSupabasePublicEnv, storagePublicUrl } from "../supabase/env";
 import { createImageResolver } from "../product-images";
+import { createStoreGalleryResolver } from "../store-gallery";
 import { createMockProductRepository } from "./mock/product-repository";
 import {
   createMockCategoryRepository,
@@ -96,6 +97,9 @@ function build(): Repositories & { dataSource: DataSource } {
 }
 
 const repos = build();
+
+/** Фото бутика без цен из public/images/stores/<slug>/gallery (одинаково для моков и Supabase). */
+export const storeGallery = createStoreGalleryResolver();
 
 export const dataSource: DataSource = repos.dataSource;
 export const productRepository = repos.productRepository;
