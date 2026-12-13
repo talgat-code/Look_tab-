@@ -133,44 +133,46 @@ export default async function StorePage({ params, searchParams }: Props) {
         </dl>
 
         <TrackView type="store_view" storeId={store.id} />
-        <TrackContactClicks
-          storeId={store.id}
-          source="store"
-          className="mt-4 flex flex-wrap gap-2"
-          aria-label={t.contacts}
-          role="group"
-        >
-          {hasWhatsapp && (
-            <ButtonLink
-              href={buildWhatsAppLink(store)}
-              {...external}
-              iconStart={<MessageCircle className="size-5" aria-hidden />}
-            >
-              {t.whatsapp}
-              <span className="sr-only"> ({ru.common.opensInNewTab})</span>
-            </ButtonLink>
-          )}
-          {hasPhone && (
-            <ButtonLink
-              href={buildPhoneLink(store)}
-              variant="secondary"
-              iconStart={<Phone className="size-5" aria-hidden />}
-            >
-              {t.call}
-            </ButtonLink>
-          )}
-          {instagram && (
-            <ButtonLink
-              href={instagram}
-              {...external}
-              variant={hasWhatsapp ? "secondary" : "primary"}
-              iconStart={<AtSign className="size-5" aria-hidden />}
-            >
-              {t.instagram}
-              <span className="sr-only"> ({ru.common.opensInNewTab})</span>
-            </ButtonLink>
-          )}
-        </TrackContactClicks>
+        {(hasWhatsapp || hasPhone || instagram) && (
+          <TrackContactClicks
+            storeId={store.id}
+            source="store"
+            className="mt-4 flex flex-wrap gap-2"
+            aria-label={t.contacts}
+            role="group"
+          >
+            {hasWhatsapp && (
+              <ButtonLink
+                href={buildWhatsAppLink(store)}
+                {...external}
+                iconStart={<MessageCircle className="size-5" aria-hidden />}
+              >
+                {t.whatsapp}
+                <span className="sr-only"> ({ru.common.opensInNewTab})</span>
+              </ButtonLink>
+            )}
+            {hasPhone && (
+              <ButtonLink
+                href={buildPhoneLink(store)}
+                variant="secondary"
+                iconStart={<Phone className="size-5" aria-hidden />}
+              >
+                {t.call}
+              </ButtonLink>
+            )}
+            {instagram && (
+              <ButtonLink
+                href={instagram}
+                {...external}
+                variant={hasWhatsapp ? "secondary" : "primary"}
+                iconStart={<AtSign className="size-5" aria-hidden />}
+              >
+                {t.instagram}
+                <span className="sr-only"> ({ru.common.opensInNewTab})</span>
+              </ButtonLink>
+            )}
+          </TrackContactClicks>
+        )}
       </section>
 
       {gallery.length > 0 ? (

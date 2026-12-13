@@ -4,7 +4,7 @@ import { mockUuid } from "./seed";
 
 /**
  * Переносит настоящий каталог бутиков (src/data/mock/products.ts) в рабочую базу:
- * - добавляет недостающие магазины (существующие не трогает: их могли поправить в кабинете);
+ * - добавляет недостающие магазины; существующие обновляет, только если у них нет участников\n *   кабинета (иначе их данные мог поправить сам магазин);
  * - вставляет или обновляет вещи, их размеры, подборки и фото;
  * - скрывает (status = hidden, без удаления) вымышленные демо-вещи из первого сида.
  * Запуск: `npm run db:sync-catalog` (нужен SUPABASE_SECRET_KEY в .env.local).
@@ -18,6 +18,7 @@ export interface SyncInput {
 
 export interface SyncReport {
   storesAdded: number;
+  storesUpdated: number;
   productsUpserted: number;
   demoHidden: number;
 }
@@ -103,6 +104,21 @@ export async function syncCatalog(db: SupabaseClient, input: SyncInput): Promise
   const newStores = rows.stores.filter((s) => !known.has(s.id));
   if (newStores.length > 0) await check("stores insert", db.from("stores").insert(newStores));
 
+  // Магазин без участников кабинета никто, кроме этого скрипта, не правит: обновляем его данные.
+  const members = await check(
+    "store_members select",
+    db
+      .from("store_members")
+      .select("store_id")
+      .in("store_id", [...known]),
+  );
+  const managed = new Set((members ?? []).map((m: { store_id: string }) => m.store_id));
+  const unmanaged = rows.stores.filter((s) => known.has(s.id) && !managed.has(s.id));
+  for (const { id, status: _status, ...fields } of unmanaged) {
+    void _status;
+    await check(`stores update ${fields.slug}`, db.from("stores").update(fields).eq("id", id));
+  }
+
   await check("products upsert", db.from("products").upsert(rows.products, { onConflict: "id" }));
   for (const table of ["product_sizes", "product_styles", "product_images"] as const) {
     await check(`${table} delete`, db.from(table).delete().in("product_id", productIds));
@@ -124,6 +140,7 @@ export async function syncCatalog(db: SupabaseClient, input: SyncInput): Promise
 
   return {
     storesAdded: newStores.length,
+    storesUpdated: unmanaged.length,
     productsUpserted: rows.products.length,
     demoHidden: (hidden ?? []).length,
   };
