@@ -51,6 +51,7 @@ export function LoginForm({ next }: { next: string }) {
             {sendState.errors.form}
           </Notice>
         )}
+        <input type="hidden" name="next" value={next} />
         <Input
           label={t.email}
           name="email"
@@ -130,6 +131,7 @@ export function LoginForm({ next }: { next: string }) {
         <ResendButton
           sentAt={sendState.sentAt ?? 0}
           email={email}
+          next={next}
           onSend={(data) => {
             setManualEmail(null);
             send(data);
@@ -144,11 +146,13 @@ export function LoginForm({ next }: { next: string }) {
 function ResendButton({
   sentAt,
   email,
+  next,
   onSend,
   pending,
 }: {
   sentAt: number;
   email: string;
+  next: string;
   onSend: (data: FormData) => void;
   pending: boolean;
 }) {
@@ -162,6 +166,7 @@ function ResendButton({
   return (
     <form action={onSend}>
       <input type="hidden" name="email" value={email} />
+      <input type="hidden" name="next" value={next} />
       <Button type="submit" variant="ghost" size="sm" disabled={left > 0} loading={pending}>
         {left > 0 ? t.resendIn(left) : t.resend}
       </Button>
