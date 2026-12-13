@@ -11,7 +11,7 @@ import {
 
 describe("целостность моков", () => {
   it("содержит заявленный объём данных", () => {
-    expect(stores).toHaveLength(4);
+    expect(stores).toHaveLength(6);
     expect(collections).toHaveLength(8);
     expect(products).toHaveLength(26);
   });
@@ -40,8 +40,7 @@ describe("целостность моков", () => {
       expect(store.city).toBe("almaty");
       expect(store.phone).toMatch(/^(\+7\d{10})?$/);
       expect(store.whatsapp).toMatch(/^(7\d{10})?$/);
-      // Магазин без телефона (MSW) отвечает в Instagram.
-      expect(store.whatsapp || store.instagram).toBeTruthy();
+      // У магазина с телефоном есть адрес; новые партнёры (STEPPE, DESS) пока без контактов.
       if (store.phone) expect(store.address).toBeTruthy();
     }
   });
@@ -160,7 +159,7 @@ describe("productRepository на моках", () => {
 
 describe("остальные репозитории", () => {
   it("storeRepository", async () => {
-    expect(await storeRepository.list({ city: "almaty" })).toHaveLength(4);
+    expect(await storeRepository.list({ city: "almaty" })).toHaveLength(6);
     expect(await storeRepository.list({ city: "astana" })).toHaveLength(0);
     expect((await storeRepository.getBySlug("step-bright"))?.id).toBe("store-step-bright");
     expect((await storeRepository.getById("store-goldandblack"))?.slug).toBe("goldandblack");

@@ -174,7 +174,7 @@ describe.each(factories.map(([name]) => name))("контракт репозит�
   });
 
   it("магазины и справочники", async () => {
-    expect(await r().stores.list({ city: "almaty" })).toHaveLength(4);
+    expect(await r().stores.list({ city: "almaty" })).toHaveLength(6);
     const store = (await r().stores.getBySlug("step-bright"))!;
     expect(store.name).toBe("Step Bright");
     expect((await r().stores.getById(store.id))?.slug).toBe("step-bright");

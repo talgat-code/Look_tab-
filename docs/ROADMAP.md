@@ -15,7 +15,7 @@
 5. ✓ **Безопасность:** заявки, события и лимиты в Postgres, фото из Storage, CSP с nonce, заголовки, проверка Origin, zod на всех входах. ○ Осталось: Turnstile, переменные и домен на Vercel.
 6. ▶ **Тесты:** ✓ контрактные тесты репозиториев (моки и SQL), RLS-тесты на PGlite, Playwright mobile + desktop, сквозной сценарий с Supabase (`npm run e2e:supabase`). ○ Осталось: отчёт покрытия ≥ 80 %, axe.
 7. ○ **CI и репозиторий:** GitHub Actions, Dependabot, CodeQL, README для жюри, SECURITY, LICENSE.
-8. ✓ **Фото товаров** бутиков: A Dress и Step Bright в каталоге с ценами, MSW — галерея на странице магазина. ○ Осталось: цены и контакты MSW, фото Gold & Black.
+8. ✓ **Фото товаров** бутиков: A Dress и Step Bright в каталоге с ценами, MSW — галерея на странице магазина. STEPPE и DESS в списке магазинов без вещей. ○ Осталось: цены и телефон MSW, контакты STEPPE и DESS, вещи Gold & Black, STEPPE и DESS.
 
 ## История (до финальной версии)
 

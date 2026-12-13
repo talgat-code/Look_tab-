@@ -43,5 +43,5 @@ export const storePage = {
     note: "Цены и наличие уточняйте у магазина в Instagram.",
     alt: (store: string, n: number) => `${store}: фото из бутика ${n}`,
   },
-  addressPending: "Адрес уточняется — напишите магазину в Instagram",
+  addressPending: "Адрес уточняется",
 };

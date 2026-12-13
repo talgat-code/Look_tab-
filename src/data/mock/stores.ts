@@ -50,14 +50,40 @@ export const stores: Store[] = [
     slug: "msw",
     name: "MSW",
     city: "almaty",
-    // Адрес, телефон и часы магазин пока не передал: связь через Instagram.
-    address: "",
+    // Телефон магазин пока не передал: связь через Instagram.
+    address: "ул. Рихарда Зорге, 18 и ТРЦ Grand Park, Алматы",
     phone: "",
     whatsapp: "",
     instagram: "msw_shop",
     logo: "/images/stores/msw.jpg",
-    workingHours: "",
+    workingHours: "Ежедневно, 10:00–22:00",
     description:
       "Мужская одежда: костюмы, трикотаж на молнии, брюки. Цены и наличие — в Instagram магазина.",
+  },
+  {
+    id: "store-dess",
+    slug: "dess",
+    name: "DESS",
+    city: "almaty",
+    address: "ТРЦ Grand Park, 6 блок, бутик 18, Алматы",
+    // Контакты и каталог бутик ещё не передал.
+    phone: "",
+    whatsapp: "",
+    logo: "/images/stores/dess.jpg",
+    workingHours: "",
+    description: "Женская обувь: стиль, комфорт, качество.",
+  },
+  {
+    id: "store-steppe",
+    slug: "steppe",
+    name: "STEPPE",
+    city: "almaty",
+    // Адрес, контакты и каталог бутик ещё не передал.
+    address: "",
+    phone: "",
+    whatsapp: "",
+    logo: "/images/stores/steppe.jpg",
+    workingHours: "",
+    description: "Бутик-партнёр LookTab. Вещи и контакты появятся после обновления каталога.",
   },
 ];
